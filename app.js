@@ -304,7 +304,7 @@ const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))])
 /* resolves once the monogram is in the DOM (fetched data, or the inline J after 1.5 s / on error) */
 const monoBuilt = (...also) => within(Promise.all([monoFetch, ...also]), 1500).then(() => buildMono(monoData || MONO_FALLBACK));
 
-/* ---------- Intro (spec §4): spark → monogram draws → hold → curtain up → monogram redraws in nav → nav drops in ---------- */
+/* ---------- Intro (spec §4): spark → monogram draws → hold → curtain up → monogram redraws in nav → rest of the nav fades in ---------- */
 const navPill = $('#navPill'), introEl = $('#intro');
 const navKids = [...navPill.children].filter(x => !x.classList.contains('nav__logo'));
 function heroIn(tl, at) {
@@ -315,38 +315,42 @@ function endState() {
   document.documentElement.classList.remove('intro-lock'); document.body.classList.remove('is-intro');
   introEl && introEl.remove(); lenis.start();
 }
+/* Intro timeline (spec §4.1), seconds:
+   0–.35 spark flies in · .35–1.75 monogram draws · 1.75–2.65 hold (breath) · 2.65–3.05 curtain up ·
+   2.85–3.45 nav pill + nav monogram redraw · 3.0 typewriter · 3.45 unlock · 3.8–4.3 rest of the nav fades in */
+const T = { spark: .35, draw: 1.4, hold: .9, curtain: 2.65, curtainDur: .4, nav: 2.85, navDraw: .6, type: 3.0, unlock: 3.45, navRest: 3.8, hero: 2.8 };
 function intro() {
-  const navFullW = navPill.offsetWidth, logoW = $('.nav__logo').offsetWidth + 30;
   const unit = introSvg.getBoundingClientRect().height / mono.vb[3]; // px per viewBox unit
-  gsap.set(navPill, { width: logoW, autoAlpha: 0, y: -16 });
-  gsap.set($('.nav__logo'), { autoAlpha: 0, scale: .6 });
-  gsap.set(navKids, { autoAlpha: 0 });
+  gsap.set(navPill, { autoAlpha: 0, y: -16 });
+  gsap.set(navKids, { autoAlpha: 0, y: -16 });
   gsap.set(monoSpark, { x: -.45 * innerWidth / unit, y: -.2 * innerHeight / unit });
   gsap.set('.fl__in, .hero__cta > *, .hero__micro, .hero__hint', { autoAlpha: 0 });
   const tl = gsap.timeline();
-  tl.to(monoSpark, { x: 0, y: 0, duration: .35, ease: 'power2.out' }, 0)   // spark flies in to the start of the first stroke
-    .set(monoSpark, { opacity: 0 }, .36);                                    // hand-off to the stroke
-  drawMono(tl, introPaths, .35, .9);
-  tl.to(introSvg, { scale: 1.03, duration: .5, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 1.3)
-    .addLabel('curtain', 2.3)
-    .to(introEl, { yPercent: -100, duration: .4, ease: 'power3.inOut' }, 'curtain')
+  tl.to(monoSpark, { x: 0, y: 0, duration: T.spark, ease: 'power2.out' }, 0)   // spark flies in to the start of the first stroke
+    .set(monoSpark, { opacity: 0 }, T.spark + .01);                              // hand-off to the stroke
+  drawMono(tl, introPaths, T.spark, T.draw);
+  tl.to(introSvg, { scale: 1.03, duration: T.hold / 2, yoyo: true, repeat: 1, ease: 'sine.inOut' }, T.spark + T.draw) // breath
+    .addLabel('curtain', T.curtain)
+    .to(introEl, { yPercent: -100, duration: T.curtainDur, ease: 'power3.inOut' }, 'curtain')
     .to('.intro-skip', { autoAlpha: 0, duration: .2 }, 'curtain')
-    .to(navPill, { autoAlpha: 1, y: 0, duration: .4, ease: 'back.out(1.6)' }, 2.5)
-    .to($('.nav__logo'), { autoAlpha: 1, scale: 1, duration: .4, ease: 'back.out(1.6)' }, 2.5);
-  drawMono(tl, navPaths, 2.5, .4);
-  tl.add(() => { endState(); sessionStorage.setItem('introSeen', '1'); }, 2.9)
-    .add(typewriter, 3.0)
-    .to(navPill, { width: navFullW, duration: .6, ease: 'expo.inOut', onComplete: () => gsap.set(navPill, { clearProps: 'width' }) }, 3.7)
-    .to(navKids, { autoAlpha: 1, duration: .4, stagger: .05, ease: 'power2.out' }, 3.95);
-  heroIn(tl, 2.35);
-  const skip = () => { if (tl.time() < 2.3) { tl.seek('curtain'); tl.timeScale(2); setTimeout(() => tl.timeScale(1), 600); } };
-  introEl.addEventListener('click', skip); $('#introSkip').addEventListener('click', skip);
+    .add(() => tl.timeScale(1), T.curtain + T.curtainDur)                        // back to normal speed after a skip
+    .to(navPill, { autoAlpha: 1, y: 0, duration: .3, ease: 'power2.out' }, T.nav)
+    .fromTo(navSvg, { scale: .8 }, { scale: 1, duration: T.navDraw, ease: 'back.out(1.4)' }, T.nav);
+  drawMono(tl, navPaths, T.nav, T.navDraw);                                      // the small monogram redraws in the nav
+  tl.add(typewriter, T.type)
+    .add(() => { endState(); sessionStorage.setItem('introSeen', '1'); }, T.unlock)
+    .to(navKids, { autoAlpha: 1, y: 0, duration: .5, ease: 'expo.out', stagger: .05, clearProps: 'transform' }, T.navRest);
+  heroIn(tl, T.hero);
+  /* skip (spec §4.2): button, click/tap on the overlay, or any key; only before the curtain starts */
+  const skip = () => { if (tl.time() < tl.labels.curtain) { tl.seek('curtain'); tl.timeScale(2); } };
+  introEl.addEventListener('click', skip);
   addEventListener('keydown', skip, { once: true });
 }
 document.documentElement.classList.add('intro-lock');
-if (reduce) {
-  endState(); monoBuilt(); $$('.fl__in').forEach(e => e.style.opacity = 1); $('#twA').textContent = PHRASES.en[0][0]; $('#twB').textContent = PHRASES.en[0][1];
-} else if (sessionStorage.getItem('introSeen')) {
+if (reduce) { // no overlay; nav monogram already fully drawn, 200 ms opacity fade of the nav logo only
+  endState(); monoBuilt().then(() => gsap.fromTo(navJ, { opacity: 0 }, { opacity: 1, duration: .2, ease: 'none' }));
+  $$('.fl__in').forEach(e => e.style.opacity = 1); $('#twA').textContent = PHRASES.en[0][0]; $('#twB').textContent = PHRASES.en[0][1];
+} else if (sessionStorage.getItem('introSeen')) { // later loads in the session: no intro, nav monogram fully drawn
   endState(); monoBuilt(); const tl = gsap.timeline(); heroIn(tl, 0); setTimeout(typewriter, 400);
 } else { monoBuilt(document.fonts.ready).then(() => requestAnimationFrame(intro)); }
 
