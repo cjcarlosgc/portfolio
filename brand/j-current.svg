@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160" role="img" aria-label="J monogram" fill="none" data-nav-stroke-width="9">
+  <title>J monogram</title>
+  <!-- Current (provisional) "J": single continuous stroke, in drawing order. ACTIVE monogram until the JG is confirmed.
+       pathLength=1000 normalises dash animation: stroke-dasharray 1000, stroke-dashoffset 1000 to 0.
+       Tokens: CSS vars jg-stroke-width (default 7 in viewBox units) and jg-color (default #F1C6D4), each with two leading dashes.
+       data-nav-stroke-width (optional, on the svg root) pins the nav stroke; without it the nav uses 1.5x the intro stroke. -->
+  <path id="jg-path-1" data-duration-share="1" pathLength="1000" d="M18 34 C 40 18, 92 14, 100 30 C 106 44, 78 46, 70 40 C 64 36, 70 26, 80 30 C 86 34, 84 70, 82 104 C 80 136, 56 150, 38 140 C 22 132, 24 110, 42 108 C 58 106, 70 116, 76 124"
+        style="stroke:var(--jg-color,#F1C6D4);stroke-width:var(--jg-stroke-width,7);stroke-linecap:round;stroke-linejoin:round;fill:none"/>
+</svg>

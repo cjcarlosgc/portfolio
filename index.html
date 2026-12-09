@@ -13,11 +13,11 @@
 <body class="is-intro">
 <a class="skip" href="#main">Skip to content</a>
 
-<!-- INTRO (spec v3 §4): comet stroke draws a "J", holds, then the plum curtain lifts -->
+<!-- INTRO (spec v3 §4): a spark flies in, the monogram draws itself, holds, then the plum curtain lifts -->
 <noscript><style>#intro{display:none}</style></noscript>
 <div id="intro" aria-hidden="true">
-  <!-- J_PATH: provisional stroke from design-spec §4.3. To swap in Jean's hand-drawn J, replace J_PATH in app.js (one constant). -->
-  <svg class="intro-j" id="introJ" viewBox="0 0 120 160" fill="none"><path id="jPath"/></svg>
+  <!-- Monogram: built by app.js from the SVG named in MONOGRAM_SRC (top of app.js). To swap it, change that constant only. -->
+  <svg class="intro-j mono" id="introJ" viewBox="0 0 120 160" fill="none"></svg>
   <button class="intro-skip" id="introSkip" type="button">Skip intro</button>
 </div>
 

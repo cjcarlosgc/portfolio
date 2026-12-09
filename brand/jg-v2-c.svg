@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="19 13 394 248" role="img" aria-label="JG monogram, variant C" fill="none">
+  <title>JG monogram, variant C</title>
+  <!-- Ligature: J descender becomes a long underline beneath the G (one pen lift). 2 strokes (one pen lift): animate them in order; each path has pathLength 1000 and data-duration-share is its share of the total draw time (dash patterns restart on every path).
+       Stroke only, in drawing order. Dash animation: stroke-dasharray 1000, stroke-dashoffset 1000 to 0.
+       Tokens: CSS vars jg-stroke-width (default 12) and jg-color (default #F1C6D4), each with two leading dashes. -->
+  <path id="jg-path-1" data-duration-share="0.669" pathLength="1000" d="M80 56 C89.5 48.5 97.4 39.8 108 34 C118.7 28.1 129.7 22.0 142 22 C152.4 22.0 164.2 25.4 170 34 C176.1 43.0 172.9 55.1 172 66 C170.8 81.2 167.5 95.2 164 110 C160.0 127.2 155.6 143.3 150 160 C144.7 175.9 140.4 191.4 132 206 C124.5 219.0 116.3 231.4 104 240 C92.9 247.7 79.5 252.7 66 252 C52.6 251.3 37.5 247.1 30 236 C24.5 228.0 28.8 214.6 36 208 C46.6 198.3 61.7 195.8 76 194 C94.2 191.7 111.7 194.8 130 196 C153.8 197.5 176.2 200.4 200 202 C230.6 204.1 259.4 206.6 290 207 C311.8 207.3 332.5 207.7 354 204 C366.9 201.8 379.1 197.4 390 190 C396.9 185.3 399.2 176.8 404 170"
+        style="stroke:var(--jg-color,#F1C6D4);stroke-width:var(--jg-stroke-width,12);stroke-linecap:round;stroke-linejoin:round;fill:none"/>
+  <path id="jg-path-2" data-duration-share="0.331" pathLength="1000" d="M347.8 58 C341.4 50.5 337.6 41.0 329.1 36 C320.4 30.9 309.8 27.5 300 30 C286.9 33.4 275.2 41.4 266.7 52 C256.0 65.4 249.8 81.3 245.8 98 C242.3 112.6 241.5 127.5 245.2 142 C248.2 153.8 254.9 164.8 264.7 172 C274.5 179.3 287.0 183.1 299.2 182 C312.1 180.9 324.0 174.7 333.6 166 C341.5 158.8 348.1 148.7 347.8 138 C347.6 130.4 339.2 124.8 332.2 122 C324.6 118.9 316.3 121.3 308.2 122 C301.1 122.6 294.6 124.6 287.6 126"
+        style="stroke:var(--jg-color,#F1C6D4);stroke-width:var(--jg-stroke-width,12);stroke-linecap:round;stroke-linejoin:round;fill:none"/>
+</svg>

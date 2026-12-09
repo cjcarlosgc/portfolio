@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="38 21 252 169" role="img" aria-label="JG monogram" fill="none">
+  <title>JG monogram</title>
+  <!-- Single continuous stroke, ordered in drawing direction:
+       J hook (top-left) -> J stem -> descender loop -> swash up to the right -> small loop -> G bowl -> G bar.
+       pathLength=1000 normalises dash animation: stroke-dasharray 1000, stroke-dashoffset 1000 -> 0.
+       Tokens: jg-stroke-width (CSS var, two dashes) (default 13 in viewBox units), jg-color (CSS var, two dashes) (default #F1C6D4). -->
+  <path id="jg-path" pathLength="1000" d="M62 52 C 78 24, 128 20, 126 50 C 122 84, 114 120, 106 150 C 98 180, 68 190, 50 172 C 38 158, 56 144, 72 154 C 92 168, 132 152, 170 114 C 198 86, 232 36, 270 40 C 290 44, 282 70, 258 62 C 236 52, 196 20, 170 52 C 148 80, 154 128, 186 140 C 216 150, 248 134, 250 108 L 216 110"
+        style="stroke:var(--jg-color,#F1C6D4);stroke-width:var(--jg-stroke-width,13);stroke-linecap:round;stroke-linejoin:round;fill:none"/>
+</svg>

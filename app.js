@@ -1,4 +1,11 @@
 (() => {
+/* ACTIVE MONOGRAM. This constant is the only thing to change to swap the mark used by the intro and the nav logo.
+   Point it at any SVG in brand/ whose stroke paths are in drawing order: 1 or 2 <path> elements, each with
+   pathLength="1000" and (optional) data-duration-share = its share of the draw time; the viewBox and stroke
+   widths are read from the file. Candidates: brand/jg-monogram.svg, brand/jg-v2-a.svg, brand/jg-v2-b.svg,
+   brand/jg-v2-c.svg. Preview one without editing: ?mono=j|jg|a|b|c (QA only).
+   If the file cannot be fetched (e.g. file://), the inline copy of the current J (MONO_FALLBACK) is used. */
+const MONOGRAM_SRC = 'brand/j-current.svg';
 const $ = (s, r = document) => r.querySelector(s); const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const bar = (w, c = '') => `<i class="bar ${c}" style="width:${w}%"></i>`;
 const tag = t => `<span class="hl-tag">${t}</span>`;
@@ -245,10 +252,59 @@ function typewriter() {
   })();
 }
 
-/* ---------- Intro (spec §4): comet → J draws → hold → curtain up → J lands in nav → nav drops in ---------- */
-const J_PATH = 'M18 34 C 40 18, 92 14, 100 30 C 106 44, 78 46, 70 40 C 64 36, 70 26, 80 30 C 86 34, 84 70, 82 104 C 80 136, 56 150, 38 140 C 22 132, 24 110, 42 108 C 58 106, 70 116, 76 124';
-const jPath = $('#jPath'); jPath.setAttribute('d', J_PATH);
-$('#navJ').innerHTML = `<svg viewBox="0 0 120 160" aria-hidden="true"><path d="${J_PATH}"/></svg>`;
+/* ---------- Monogram (swappable: see MONOGRAM_SRC at the top; 1 or 2 stroke paths) ---------- */
+const MONO_QA = { j: 'brand/j-current.svg', jg: 'brand/jg-monogram.svg', a: 'brand/jg-v2-a.svg', b: 'brand/jg-v2-b.svg', c: 'brand/jg-v2-c.svg' }; // QA only: ?mono=j|jg|a|b|c
+const monoQ = new URLSearchParams(location.search).get('mono');
+const monoSrc = monoQ !== null && Object.prototype.hasOwnProperty.call(MONO_QA, monoQ) ? MONO_QA[monoQ] : MONOGRAM_SRC;
+/* inline copy of brand/j-current.svg, used when the fetch fails (file://, offline) or takes longer than 1.5 s */
+const MONO_FALLBACK = { vb: [0, 0, 120, 160], sw: 7, navSw: 9, paths: [{ share: 1, d: 'M18 34 C 40 18, 92 14, 100 30 C 106 44, 78 46, 70 40 C 64 36, 70 26, 80 30 C 86 34, 84 70, 82 104 C 80 136, 56 150, 38 140 C 22 132, 24 110, 42 108 C 58 106, 70 116, 76 124' }] };
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function parseMono(text) {
+  const doc = new DOMParser().parseFromString(text, 'image/svg+xml'), svg = doc.documentElement;
+  if (!svg || svg.nodeName !== 'svg' || doc.querySelector('parsererror')) throw new Error('monogram: not an SVG');
+  const vb = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+  const ps = [...svg.querySelectorAll('path')].filter(p => p.getAttribute('d'));
+  if (vb.length !== 4 || !vb.every(Number.isFinite) || vb[2] <= 0 || vb[3] <= 0 || !ps.length) throw new Error('monogram: missing viewBox or path');
+  const num = v => { v = parseFloat(v); return Number.isFinite(v) && v > 0 ? v : 0; };
+  const raw = ps.map(p => num(p.getAttribute('data-duration-share')) || 1 / ps.length), sum = raw.reduce((a, b) => a + b, 0);
+  const sw = num((/--jg-stroke-width\s*,\s*([\d.]+)/.exec(ps[0].getAttribute('style') || '') || [])[1]) || num(ps[0].getAttribute('stroke-width')) || vb[3] * .045;
+  return { vb, sw, navSw: num(svg.getAttribute('data-nav-stroke-width')) || sw * 1.5, paths: ps.map((p, i) => ({ d: p.getAttribute('d'), share: raw[i] / sum })) };
+}
+const introSvg = $('#introJ'), navJ = $('#navJ');
+let mono = null, introPaths = [], navPaths = [], navSvg = null, monoSpark = null;
+function monoPaths(svg, m) {
+  return m.paths.map(p => { const el = document.createElementNS(SVG_NS, 'path'); el.setAttribute('d', p.d); el.setAttribute('pathLength', '1000'); svg.appendChild(el); return el; });
+}
+function buildMono(m) {
+  mono = m; const [x, y, w, h] = m.vb, pad = 3; // nav: thicker stroke, so pad the viewBox to keep the round caps inside
+  navSvg = document.createElementNS(SVG_NS, 'svg');
+  navSvg.setAttribute('viewBox', `${x - pad} ${y - pad} ${w + pad * 2} ${h + pad * 2}`);
+  navSvg.setAttribute('class', 'mono'); navSvg.setAttribute('fill', 'none'); navSvg.setAttribute('aria-hidden', 'true'); navSvg.setAttribute('focusable', 'false');
+  navSvg.style.setProperty('--jg-stroke-width', m.navSw);
+  navPaths = monoPaths(navSvg, m); navJ.replaceChildren(navSvg);
+  if (!introSvg) return;
+  introSvg.setAttribute('viewBox', m.vb.join(' ')); introSvg.style.setProperty('--jg-stroke-width', m.sw);
+  introSvg.replaceChildren(); introPaths = monoPaths(introSvg, m);
+  const p0 = introPaths[0].getPointAtLength(0); // start of the first stroke, in viewBox units
+  monoSpark = document.createElementNS(SVG_NS, 'circle');
+  monoSpark.setAttribute('class', 'mono__spark'); monoSpark.setAttribute('cx', p0.x); monoSpark.setAttribute('cy', p0.y); monoSpark.setAttribute('r', m.sw / 2);
+  introSvg.appendChild(monoSpark);
+}
+/* draw 1..n paths in sequence; each one takes (its duration share × total) */
+function drawMono(tl, paths, at, total) {
+  gsap.set(paths, { strokeDashoffset: 1000, opacity: 0 });
+  paths.forEach((p, i) => {
+    const d = mono.paths[i].share * total;
+    tl.set(p, { opacity: 1 }, at).to(p, { strokeDashoffset: 0, duration: d, ease: 'power2.inOut' }, at); at += d;
+  });
+}
+let monoData = null;
+const monoFetch = fetch(monoSrc).then(r => { if (!r.ok) throw new Error('monogram: HTTP ' + r.status); return r.text(); }).then(t => { monoData = parseMono(t); }).catch(() => {});
+const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
+/* resolves once the monogram is in the DOM (fetched data, or the inline J after 1.5 s / on error) */
+const monoBuilt = (...also) => within(Promise.all([monoFetch, ...also]), 1500).then(() => buildMono(monoData || MONO_FALLBACK));
+
+/* ---------- Intro (spec §4): spark → monogram draws → hold → curtain up → monogram redraws in nav → nav drops in ---------- */
 const navPill = $('#navPill'), introEl = $('#intro');
 const navKids = [...navPill.children].filter(x => !x.classList.contains('nav__logo'));
 function heroIn(tl, at) {
@@ -260,26 +316,25 @@ function endState() {
   introEl && introEl.remove(); lenis.start();
 }
 function intro() {
-  const len = jPath.getTotalLength(), comet = len * 0.08;
   const navFullW = navPill.offsetWidth, logoW = $('.nav__logo').offsetWidth + 30;
+  const unit = introSvg.getBoundingClientRect().height / mono.vb[3]; // px per viewBox unit
   gsap.set(navPill, { width: logoW, autoAlpha: 0, y: -16 });
   gsap.set($('.nav__logo'), { autoAlpha: 0, scale: .6 });
   gsap.set(navKids, { autoAlpha: 0 });
-  gsap.set(jPath, { strokeDasharray: `${comet} ${len}`, strokeDashoffset: comet });
-  gsap.set('#introJ', { x: '-45vw', y: '-33vh' });
+  gsap.set(monoSpark, { x: -.45 * innerWidth / unit, y: -.2 * innerHeight / unit });
   gsap.set('.fl__in, .hero__cta > *, .hero__micro, .hero__hint', { autoAlpha: 0 });
   const tl = gsap.timeline();
-  tl.to('#introJ', { x: 0, y: '-5vh', duration: .45, ease: 'power2.out' }, 0)
-    .to(jPath, { strokeDashoffset: -len * .25, duration: .25, ease: 'power2.in' }, 0)
-    .set(jPath, { strokeDasharray: len, strokeDashoffset: len }, .25)
-    .to(jPath, { strokeDashoffset: 0, duration: .9, ease: 'power2.inOut' }, .25)
-    .to('#introJ', { scale: 1.03, duration: .55, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 1.2)
+  tl.to(monoSpark, { x: 0, y: 0, duration: .35, ease: 'power2.out' }, 0)   // spark flies in to the start of the first stroke
+    .set(monoSpark, { opacity: 0 }, .36);                                    // hand-off to the stroke
+  drawMono(tl, introPaths, .35, .9);
+  tl.to(introSvg, { scale: 1.03, duration: .5, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 1.3)
     .addLabel('curtain', 2.3)
     .to(introEl, { yPercent: -100, duration: .4, ease: 'power3.inOut' }, 'curtain')
     .to('.intro-skip', { autoAlpha: 0, duration: .2 }, 'curtain')
     .to(navPill, { autoAlpha: 1, y: 0, duration: .4, ease: 'back.out(1.6)' }, 2.5)
-    .to($('.nav__logo'), { autoAlpha: 1, scale: 1, duration: .4, ease: 'back.out(1.6)' }, 2.5)
-    .add(() => { endState(); sessionStorage.setItem('introSeen', '1'); }, 2.9)
+    .to($('.nav__logo'), { autoAlpha: 1, scale: 1, duration: .4, ease: 'back.out(1.6)' }, 2.5);
+  drawMono(tl, navPaths, 2.5, .4);
+  tl.add(() => { endState(); sessionStorage.setItem('introSeen', '1'); }, 2.9)
     .add(typewriter, 3.0)
     .to(navPill, { width: navFullW, duration: .6, ease: 'expo.inOut', onComplete: () => gsap.set(navPill, { clearProps: 'width' }) }, 3.7)
     .to(navKids, { autoAlpha: 1, duration: .4, stagger: .05, ease: 'power2.out' }, 3.95);
@@ -290,10 +345,10 @@ function intro() {
 }
 document.documentElement.classList.add('intro-lock');
 if (reduce) {
-  endState(); $$('.fl__in').forEach(e => e.style.opacity = 1); $('#twA').textContent = PHRASES.en[0][0]; $('#twB').textContent = PHRASES.en[0][1];
+  endState(); monoBuilt(); $$('.fl__in').forEach(e => e.style.opacity = 1); $('#twA').textContent = PHRASES.en[0][0]; $('#twB').textContent = PHRASES.en[0][1];
 } else if (sessionStorage.getItem('introSeen')) {
-  endState(); const tl = gsap.timeline(); heroIn(tl, 0); setTimeout(typewriter, 400);
-} else { document.fonts.ready.then(() => requestAnimationFrame(intro)); }
+  endState(); monoBuilt(); const tl = gsap.timeline(); heroIn(tl, 0); setTimeout(typewriter, 400);
+} else { monoBuilt(document.fonts.ready).then(() => requestAnimationFrame(intro)); }
 
 /* nav: hide on scroll down, show on scroll up (spec §6) */
 let lastY = 0;

@@ -60,8 +60,8 @@ body:not(.is-intro) .mono-j{display:none}
 .nav{position:fixed;top:16px;left:0;right:0;z-index:400;display:flex;justify-content:center;pointer-events:none}
 .nav__pill{pointer-events:auto;display:flex;align-items:center;gap:22px;background:rgba(33,28,30,.92);backdrop-filter:blur(8px);color:var(--cream);border-radius:999px;padding:7px 8px 7px 14px;box-shadow:0 10px 30px rgba(0,0,0,.18);overflow:hidden;white-space:nowrap}
 .nav__logo{display:flex;align-items:center;gap:6px;text-decoration:none}
-#navJ{display:block;width:30px;height:30px}
-#navJ svg{width:100%;height:100%;overflow:visible}#navJ path{fill:none;stroke:var(--pink);stroke-width:17;stroke-linecap:round;stroke-linejoin:round}
+#navJ{display:block;height:30px}
+#navJ svg{display:block;height:100%;width:auto;overflow:visible}
 .nav__logo b{font:700 1.05rem var(--sans);letter-spacing:-.02em;font-style:italic}
 .nav__links{display:flex;gap:20px}
 .nav__links a{font:700 .66rem var(--type);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;opacity:.8;transition:opacity .2s,color .2s}
@@ -338,10 +338,11 @@ body:not(.is-intro) .mono-j{display:none}
 html.intro-lock,html.intro-lock body{overflow:hidden}
 #intro{position:fixed;inset:0;z-index:500;background:var(--plum);display:grid;place-items:center;will-change:transform;cursor:pointer}
 .intro-j{height:clamp(96px,15vh,150px);width:auto;transform:translateY(-5vh);overflow:visible}
-.intro-j path{fill:none;stroke:var(--pink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+/* monogram strokes (intro + nav): geometry comes from the SVG named in MONOGRAM_SRC (app.js); app.js sets --jg-stroke-width per use */
+.mono path{fill:none;stroke:var(--jg-color,var(--pink));stroke-width:var(--jg-stroke-width,7);stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1000}
+.mono__spark{fill:var(--jg-color,var(--pink))}
 .intro-skip{position:absolute;right:20px;bottom:18px;background:none;border:0;color:rgba(249,246,240,.7);font:400 11px/1 var(--type);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;padding:12px}
 .intro-skip:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
-#navJ{width:22px;height:30px}#navJ path{stroke-width:9}
 .nav__pill{background:var(--plum);box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .hero{height:100svh;background:var(--navy)}
 .stage{position:absolute;inset:0;perspective:1100px}
