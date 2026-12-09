@@ -381,3 +381,12 @@ html.intro-lock,html.intro-lock body{overflow:hidden}
   .tw{max-width:14ch}
 }
 @media(prefers-reduced-motion:reduce){#intro{display:none}}
+
+/* ---------- i18n fit fixes (longer Spanish copy; also helps EN at 390px) ---------- */
+.inp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;line-height:12px}
+.cvblock .pill{max-width:100%}
+@media(max-width:480px){
+  .cvblock .pill{white-space:normal;text-align:center;line-height:1.25}
+  .contact__r dl{grid-template-columns:76px 1fr;gap:10px 12px}
+  .contact__r dd{font-size:1rem;overflow-wrap:anywhere}
+}
