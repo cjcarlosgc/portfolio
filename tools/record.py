@@ -5,11 +5,14 @@ Outputs to /workspace/portfolio-site-media/.  Needs: playwright (python), ffmpeg
 import subprocess, time, shutil, os, sys
 from playwright.sync_api import sync_playwright
 SITE=os.path.abspath(os.path.join(os.path.dirname(__file__),'..'))
-OUT='/workspace/portfolio-site-media'; PORT=8772
+import os as _o
+SUF=_o.environ.get('SUFFIX','')
+OUT=_o.environ.get('OUTDIR','/workspace/portfolio-site-media'); PORT=int(_o.environ.get('PORT','8772'))
 os.makedirs(OUT,exist_ok=True)
 srv=subprocess.Popen(['python3','-m','http.server',str(PORT),'--bind','127.0.0.1','-d',SITE],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 def st(pg,sel,dur,off=0,pause=0):
-    pg.evaluate("([s,d,o])=>new Promise(r=>lenis.scrollTo(typeof s==='number'?s:document.querySelector(s),{duration:d,offset:o,easing:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,onComplete:r}))",[sel,dur,off])
+    # fallback timer: when the contact dialog opens on scroll, lenis is stopped and onComplete never fires
+    pg.evaluate("([s,d,o])=>new Promise(r=>{lenis.scrollTo(typeof s==='number'?s:document.querySelector(s),{duration:d,offset:o,easing:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,onComplete:r});setTimeout(r,(d+3)*1000)})",[sel,dur,off])
     pg.wait_for_timeout(pause)
 def by(pg,px,dur,pause=0):
     y=pg.evaluate("scrollY")+px; st(pg,y,dur,0,pause)
@@ -17,10 +20,10 @@ def hover(pg,sel,pause=500,steps=20):
     bb=pg.locator(sel).first.bounding_box(); pg.mouse.move(bb['x']+bb['width']/2,bb['y']+bb['height']/2,steps=steps); pg.wait_for_timeout(pause)
 def shot(pg,name,sel=None,off=0,wait=900):
     if sel: st(pg,sel,0.01,off,wait)
-    pg.screenshot(path=f'{OUT}/{name}.png')
+    pg.screenshot(path=f'{OUT}/{name}{SUF}.png')
 def finish(ctx,pg,name,trim=0.0):
     pg.wait_for_timeout(300); path=pg.video.path(); ctx.close()
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-ss',str(trim),'-i',path,'-c:v','libx264','-preset','slow','-crf','20','-pix_fmt','yuv420p','-r','30','-movflags','+faststart','-an',f'{OUT}/{name}.mp4'],check=True); print(name,'ok')
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-ss',str(trim),'-i',path,'-c:v','libx264','-preset','slow','-crf','20','-pix_fmt','yuv420p','-r','30','-movflags','+faststart','-an',f'{OUT}/{name}{SUF}.mp4'],check=True); print(name,'ok')
 # elements wider than the viewport / text clipped, to catch broken Spanish copy
 OVERFLOW_JS="""()=>{const W=innerWidth,bad=[];document.querySelectorAll('body *').forEach(e=>{
   if(e.closest('.mosaic,.thread,.ring-txt,.fl,.stage,.marquee,.intro,#intro,.contact'))return;
@@ -32,7 +35,7 @@ which=sys.argv[1] if len(sys.argv)>1 else 'dm'
 langs=(sys.argv[2] if len(sys.argv)>2 else 'en,es').split(',')
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--enable-gpu-rasterization'])
-    vd=OUT+'/_vid'
+    vd=f'{OUT}/_vid{SUF}'
     for L in langs:
         url=f'http://127.0.0.1:{PORT}/index.html?lang={L}'
         if 'd' in which:
@@ -59,8 +62,10 @@ with sync_playwright() as p:
             st(pg,'#services',1.4,0,1000); by(pg,500,2.4,600)
             shot(pg,f'desktop-{L}-services',wait=100)
             st(pg,'#about',1.4,0,1300); st(pg,'.filllist',1.8,-300,400)
-            st(pg,'#talk',1.4,0,300); hover(pg,'#talkBtn',1100,16)
-            pg.click('#talkBtn'); pg.wait_for_timeout(2300)
+            st(pg,'#talk',1.4,0,300)
+            if pg.evaluate("document.querySelector('#contact').hidden"): hover(pg,'#talkBtn',1100,16)
+            if pg.locator('#talkBtn').is_visible() and not pg.evaluate("document.querySelector('#talkBtn').closest('[inert]')!==null || !document.querySelector('#contact').hidden"): pg.click('#talkBtn')
+            pg.wait_for_timeout(2300)
             shot(pg,f'desktop-{L}-contact',wait=100)
             finish(ctx,pg,f'portfolio-desktop-{L}')
         if 'm' in which:
@@ -77,7 +82,9 @@ with sync_playwright() as p:
             st(pg,'#stack',1.2,0,1000); shot(pg,f'mobile-{L}-stack',wait=100)
             st(pg,'#services',1.1,0,200); by(pg,450,1.4,600); shot(pg,f'mobile-{L}-services',wait=100)
             st(pg,'#about',1.1,0,600); shot(pg,f'mobile-{L}-about',wait=100)
-            st(pg,'#talk',1.0,0,300); shot(pg,f'mobile-{L}-talk',wait=100); pg.tap('#talkBtn'); pg.wait_for_timeout(1700)
+            st(pg,'#talk',1.0,0,300); shot(pg,f'mobile-{L}-talk',wait=100)
+            if pg.evaluate("document.querySelector('#contact').hidden"): pg.tap('#talkBtn')
+            pg.wait_for_timeout(1700)
             shot(pg,f'mobile-{L}-contact',wait=100)
             print(L,'mobile overflow candidates:',pg.evaluate(OVERFLOW_JS))
             finish(ctx,pg,f'portfolio-mobile-{L}')
