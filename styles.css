@@ -62,6 +62,9 @@ body:not(.is-intro) .mono-j{display:none}
 .nav__logo{display:flex;align-items:center;gap:6px;text-decoration:none}
 #navJ{display:block;height:36px;aspect-ratio:363/265;flex:none} /* JG nav mark; app.js sets the exact aspect-ratio from the active file's viewBox */
 #navJ svg{display:block;height:100%;width:auto;overflow:visible}
+/* static JG marks ([data-jg], filled by app.js from NAV_MONOGRAM_SRC): pink strokes, sized by the height of each use */
+.jgmark{display:block;width:fit-content;aspect-ratio:363/265;--jg-color:var(--pink)}
+.jgmark svg{display:block;height:100%;width:auto;overflow:visible}
 .nav__logo b{font:700 1.05rem var(--sans);letter-spacing:-.02em;font-style:italic}
 .nav__links{display:flex;gap:20px}
 .nav__links a{font:700 .66rem var(--type);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;opacity:.8;transition:opacity .2s,color .2s}
@@ -293,7 +296,7 @@ body:not(.is-intro) .mono-j{display:none}
 .contact :focus-visible{outline:2px solid var(--pink);outline-offset:3px}
 main section[tabindex="-1"]:focus{outline:none} /* sections focused by script after a menu link */
 .contact__x{position:absolute;top:20px;right:22px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--cream);background:none;color:var(--cream);cursor:pointer;font-size:1rem}
-.contact__j{position:absolute;left:28px;top:20px;font:italic 700 2rem var(--type);color:var(--pink)}
+.contact__j{position:absolute;left:28px;top:23px;height:38px}
 .contact__grid{display:grid;gap:56px;max-width:1100px;margin:0 auto;padding:100px 32px 60px;width:100%}
 @media(min-width:900px){.contact__grid{grid-template-columns:1fr 1fr;align-items:center}}
 .cform{display:grid;gap:12px}
@@ -311,7 +314,7 @@ main section[tabindex="-1"]:focus{outline:none} /* sections focused by script af
 /* ---------- FOOTER ---------- */
 .footer{position:relative;z-index:5;background:var(--ink);color:var(--cream);padding:70px 0 40px}
 .footer__grid{display:grid;gap:30px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:start}
-.footer__j{font:italic 700 3rem/1 var(--type);color:var(--pink)}
+.footer__j{height:52px}
 .footer__brand p{font:700 .7rem/1.6 var(--type);letter-spacing:.12em;opacity:.7;margin-top:8px}
 .footer a{display:block;text-decoration:none;font:500 .9rem var(--sans);opacity:.85;margin-bottom:6px}.footer a:hover{color:var(--pink)}
 .footer__c{font:700 .66rem var(--type);letter-spacing:.12em;opacity:.55;align-self:end}

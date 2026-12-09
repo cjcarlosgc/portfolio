@@ -298,6 +298,8 @@ function parseMono(text) {
 }
 const introSvg = $('#introJ'), navJ = $('#navJ');
 let mono = null, monoNav = null, introPaths = [], navPaths = [], navSvg = null, monoSpark = null;
+/* static copies of the nav mark: every [data-jg] element (contact corner, footer brand) gets the same SVG as the nav logo, fully drawn */
+const jgMarks = $$('[data-jg]');
 function monoPaths(svg, m) {
   return m.paths.map(p => { const el = document.createElementNS(SVG_NS, 'path'); el.setAttribute('d', p.d); el.setAttribute('pathLength', '1000'); svg.appendChild(el); return el; });
 }
@@ -305,12 +307,18 @@ function monoPaths(svg, m) {
 const navFrom = m => { const [x, y, w, h] = m.vb, pad = Math.max(3, (m.navSw - m.sw) / 2); return { vb: [x - pad, y - pad, w + pad * 2, h + pad * 2], sw: m.navSw, paths: m.paths }; };
 function buildMono(m, nav) {
   mono = m; monoNav = nav || navFrom(m);
-  navSvg = document.createElementNS(SVG_NS, 'svg');
-  navSvg.setAttribute('viewBox', monoNav.vb.join(' '));
-  navSvg.setAttribute('class', 'mono'); navSvg.setAttribute('fill', 'none'); navSvg.setAttribute('aria-hidden', 'true'); navSvg.setAttribute('focusable', 'false');
-  navSvg.style.setProperty('--jg-stroke-width', monoNav.sw);
-  navJ.style.aspectRatio = monoNav.vb[2] + ' / ' + monoNav.vb[3]; // the container takes the mark's proportions: never clipped or squashed
-  navPaths = monoPaths(navSvg, monoNav); navJ.replaceChildren(navSvg);
+  const ratio = monoNav.vb[2] + ' / ' + monoNav.vb[3]; // each container takes the mark's proportions: never clipped or squashed
+  const navMark = host => {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', monoNav.vb.join(' '));
+    svg.setAttribute('class', 'mono'); svg.setAttribute('fill', 'none'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+    svg.style.setProperty('--jg-stroke-width', monoNav.sw);
+    host.style.aspectRatio = ratio;
+    const paths = monoPaths(svg, monoNav); host.replaceChildren(svg);
+    return [svg, paths];
+  };
+  [navSvg, navPaths] = navMark(navJ);
+  jgMarks.forEach(el => navMark(el));
   if (!introSvg) return;
   introSvg.setAttribute('viewBox', m.vb.join(' ')); introSvg.style.setProperty('--jg-stroke-width', m.sw); introSvg.style.aspectRatio = m.vb[2] + ' / ' + m.vb[3];
   introSvg.replaceChildren(); introPaths = monoPaths(introSvg, m);

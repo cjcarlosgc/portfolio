@@ -18,7 +18,7 @@
 <!-- INTRO (spec v3 §4): a spark flies in, the monogram draws itself, holds, then the plum curtain lifts -->
 <noscript><style>#intro{display:none}</style></noscript>
 <div id="intro" aria-hidden="true">
-  <!-- Monogram: built by app.js from the JG SVG named in MONOGRAM_SRC (top of app.js; NAV_MONOGRAM_SRC for the nav logo). To swap it, change that constant only. -->
+  <!-- Monogram: built by app.js from the JG SVG named in MONOGRAM_SRC (top of app.js; NAV_MONOGRAM_SRC for the nav logo and every [data-jg] mark). To swap it, change that constant only. -->
   <svg class="intro-j mono" id="introJ" viewBox="13 3 355 257" fill="none"></svg>
   <button class="intro-skip" id="introSkip" type="button">Skip intro</button>
 </div>
@@ -183,7 +183,7 @@
 
 <footer class="footer">
   <div class="wrap footer__grid">
-    <div class="footer__brand"><span class="footer__j">J</span><p>Jean Carlos García<br>Lima, Peru</p></div>
+    <div class="footer__brand"><span class="footer__j jgmark" role="img" aria-label="Jean Carlos García" data-jg></span><p>Jean Carlos García<br>Lima, Peru</p></div>
     <div><p class="label">MENU</p><a href="#work">Work</a><a href="#experience">Experience</a><a href="#services">Services</a><a href="#about">About</a></div>
     <div><p class="label">ELSEWHERE</p><a href="https://linkedin.com/in/cjcarlosgc" target="_blank" rel="noopener" aria-label="LinkedIn profile (opens in a new tab)">LinkedIn ↗</a><a href="https://github.com/cjcarlosgc" target="_blank" rel="noopener" aria-label="GitHub profile (opens in a new tab)">GitHub ↗</a></div>
     <p class="footer__c">© 2026 Jean Carlos García</p>
@@ -193,7 +193,7 @@
 <!-- CONTACT dialog (spec §7.9): circle reveal on click or scrubbed by scroll through #talk; app.js handles focus, inert and Esc. data-lenis-prevent: it scrolls natively -->
 <div class="contact" id="contact" role="dialog" aria-modal="true" aria-labelledby="h-contact" data-lenis-prevent hidden>
   <button class="contact__x" id="contactX" aria-label="Close">✕</button>
-  <span class="contact__j">J</span>
+  <span class="contact__j jgmark" role="img" aria-label="Jean Carlos García" data-jg></span>
   <div class="contact__grid">
     <div class="cvblock">
       <p class="label">CURRICULUM</p>
