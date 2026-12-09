@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jean Carlos García — Full Stack Engineer · Applied AI</title>
+<meta name="description" content="Jean Carlos García, Lead Full Stack Engineer (Java, Node.js/TypeScript, React/Angular) and applied AI (RAG, LLM integration, MCP). Lima, Peru. Open to remote roles.">
+<link rel="preload" href="fonts/CourierPrime-Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/Poppins-Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="vendor/lenis.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="is-intro">
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- INTRO (spec v3 §4): comet stroke draws a "J", holds, then the plum curtain lifts -->
+<noscript><style>#intro{display:none}</style></noscript>
+<div id="intro" aria-hidden="true">
+  <!-- J_PATH: provisional stroke from design-spec §4.3. To swap in Jean's hand-drawn J, replace J_PATH in app.js (one constant). -->
+  <svg class="intro-j" id="introJ" viewBox="0 0 120 160" fill="none"><path id="jPath"/></svg>
+  <button class="intro-skip" id="introSkip" type="button">Skip intro</button>
+</div>
+
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor__lbl">View</span></div>
+
+<header class="nav" id="nav">
+  <div class="nav__pill" id="navPill">
+    <a class="nav__logo" href="#hero" aria-label="Jean García, back to top"><span id="navJ"></span></a>
+    <nav class="nav__links" id="navlinks" aria-label="Primary">
+      <a href="#work">Work</a><a href="#experience">Experience</a><a href="#stack">Stack</a><a href="#services">Services</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language"><span class="on">EN</span><span title="Spanish version planned">ES</span></div>
+    <a class="pill pill--pink nav__cta" href="#talk" data-talk>Hire me</a>
+    <button class="nav__menu" id="burger" aria-expanded="false" aria-controls="navlinks">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- HERO (spec v3 §5): navy stage, floating tilted cards, rotating typewriter line, 2 CTAs -->
+<section class="hero" id="hero" aria-labelledby="h1">
+  <h1 id="h1" class="sr-only">Jean Carlos García — Full stack engineer and applied AI</h1>
+  <div class="stage" id="stage" aria-hidden="true"></div>
+  <div class="hero__center">
+    <p class="tw" aria-hidden="true"><span id="twA"></span> <em id="twB"></em><i class="caret">▍</i></p>
+    <div class="hero__cta"><a class="pill pill--pink hero__pri" href="#talk" data-talk>Hire me full-time</a><a class="hero__sec" href="#services">Freelance / project work →</a></div>
+  </div>
+  <p class="hero__micro">JEAN GARCÍA · LIMA</p>
+  <span class="hero__hint" aria-hidden="true"></span>
+</section>
+
+<div class="marquee" aria-label="Clients: Interbank, Mibanco (Grupo Credicorp), Qulqi, La Positiva, Omnicanal Salud, NavaSoft">
+  <div class="marquee__t" aria-hidden="true">
+    <span>INTERBANK</span><span>MIBANCO <em>(GRUPO CREDICORP)</em></span><span>QULQI</span><span>LA POSITIVA</span><span>OMNICANAL SALUD</span><span>NAVASOFT</span>
+    <span>INTERBANK</span><span>MIBANCO <em>(GRUPO CREDICORP)</em></span><span>QULQI</span><span>LA POSITIVA</span><span>OMNICANAL SALUD</span><span>NAVASOFT</span>
+  </div>
+</div>
+
+<!-- STATEMENT: typewriter paragraph, words fill in on scroll, floating pink tags -->
+<section class="statement" id="intro-text" aria-label="Introduction">
+  <p class="label c">ABOUT JEAN</p>
+  <p class="fillwords" id="fillwords">I'm a <mark>full stack engineer</mark>. I build software for banks like Mibanco, part of <mark>Peru's largest financial group</mark>, with <mark>applied AI</mark> on top.</p>
+  <span class="tag t1">Full stack</span><span class="tag t2">Applied AI</span><span class="tag t3">Banking &amp; fintech</span>
+</section>
+
+
+<!-- WORK: full-bleed mosaic, rows drift in opposite directions -->
+<section class="work" id="work" aria-labelledby="h-work">
+  <div class="work__head"><p class="label">SELECTED WORK</p><h2 id="h-work">Projects</h2></div>
+  <div class="mosaic"><div class="mrow" id="mrow1"></div><div class="mrow" id="mrow2"></div></div>
+</section>
+
+<!-- RAG feature -->
+<section class="rag" id="project" aria-labelledby="h-rag">
+  <div class="wrap rag__grid">
+    <div class="rag__l">
+      <p class="label">OWN PROJECT · BACHELOR'S THESIS</p>
+      <h2 id="h-rag" class="big">RAG Test <em>Studio</em></h2>
+      <p class="lead">A pull-request-driven platform that analyzes a GitHub PR, builds code and business-rule context with RAG, generates unit tests with an LLM, runs them in an isolated Docker sandbox and reports the result as a GitHub Check, with human review before any test is published.</p>
+      <div class="blockv"><span class="k">MY ROLE</span><p>Lead developer: I designed the architecture and built all four services. A teammate contributed to the sandbox.</p></div>
+      <div class="blockv"><span class="k">HOW IT WORKS</span>
+        <ol class="steps"><li>A GitHub App webhook opens an analysis run for each PR.</li><li>AST-aware indexing and hybrid semantic + structural retrieval.</li><li>Generated tests run in an ephemeral Docker sandbox.</li><li>Result appears as a GitHub Check; a human reviews before publishing.</li></ol></div>
+      <ul class="chips"><li>TypeScript</li><li>NestJS</li><li>React</li><li>Vite</li><li>TanStack Query</li><li>Prisma</li><li>PostgreSQL + pgvector</li><li>Supabase Auth</li><li>OpenAI SDK</li><li>Docker</li><li>Render</li></ul>
+      <div class="metric" data-placeholder="true">[metric pending]</div>
+      <a class="pill pill--pink pill--lg" href="https://tjc-fe-rag-developer-console.onrender.com" target="_blank" rel="noopener">Live demo ↗</a>
+    </div>
+    <div class="rag__r">
+      <div class="video" role="img" aria-label="Placeholder for the demo video"><span class="video__play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><p>DEMO VIDEO COMING SOON</p></div>
+      <figure class="arch">
+        <svg viewBox="0 0 440 456" role="img" aria-labelledby="rag-t">
+          <title id="rag-t">Architecture: GitHub sends PR events to the GitHub Integration API, which feeds the RAG Core API; the Developer Console talks to Core; Core calls the Test Execution Sandbox, Supabase and OpenAI.</title>
+          <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#F9F6F0" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+          <rect x="8" y="84" width="424" height="268" rx="16" fill="rgba(239,232,220,.06)" stroke="rgba(239,232,220,.35)" stroke-dasharray="6 6"/>
+          <rect x="20" y="72" width="196" height="24" rx="12" fill="#F1C6D4"/><text x="118" y="88" class="a-lbl">4 SERVICES I BUILT</text>
+          <g class="a-n ext"><rect x="20" y="8" width="150" height="46" rx="10"/><text x="95" y="28" class="a-t">GitHub</text><text x="95" y="44" class="a-s">PR event · Check</text></g>
+          <g class="a-n"><rect x="22" y="112" width="180" height="52" rx="10"/><text x="112" y="134" class="a-t">GitHub Integration API</text><text x="112" y="152" class="a-s">NestJS · webhooks</text></g>
+          <g class="a-n"><rect x="238" y="112" width="180" height="52" rx="10"/><text x="328" y="134" class="a-t">Developer Console</text><text x="328" y="152" class="a-s">React · Vite · TanStack</text></g>
+          <g class="a-n core"><rect x="120" y="196" width="200" height="60" rx="10"/><text x="220" y="220" class="a-t">RAG Core API</text><text x="220" y="238" class="a-s">NestJS · Prisma · RAG</text></g>
+          <g class="a-n"><rect x="22" y="284" width="190" height="52" rx="10"/><text x="117" y="306" class="a-t">Test Execution Sandbox</text><text x="117" y="324" class="a-s">NestJS · Docker</text></g>
+          <g class="a-n ext"><rect x="20" y="394" width="170" height="48" rx="10"/><text x="105" y="414" class="a-t">Supabase</text><text x="105" y="431" class="a-s">Postgres + pgvector · Auth</text></g>
+          <g class="a-n ext"><rect x="250" y="394" width="170" height="48" rx="10"/><text x="335" y="414" class="a-t">OpenAI</text><text x="335" y="431" class="a-s">embeddings · LLM</text></g>
+          <g class="a-e" fill="none" stroke="#F9F6F0" stroke-width="1.5" marker-end="url(#ar)"><path d="M95 54 V112"/><path d="M112 164 V180 H160 V196"/><path d="M328 164 V180 H280 V196"/><path d="M170 256 V284"/><path d="M250 256 V372 H105 V394"/><path d="M250 372 H335 V394"/></g>
+        </svg>
+        <figcaption>Pink = what I built · dashed = external services</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE: stacked "deck" cards fly in from blur -->
+<section class="exp" id="experience" aria-labelledby="h-exp">
+  <div class="wrap">
+    <div class="sec-head"><h2 id="h-exp">Enterprise experience</h2><p>Full stack work for banking, fintech, insurance, healthcare and ERP clients. Interfaces are illustrative recreations with fictitious data and no client logos.</p></div>
+    <div class="cases" id="cases"></div>
+  </div>
+</section>
+
+<!-- STACK: scalloped badges + certification -->
+<section class="stack" id="stack" aria-labelledby="h-stack">
+  <div class="wrap">
+    <div class="sec-head"><h2 id="h-stack">Stack &amp; applied AI</h2><p>RAG systems, MCP integrations and AI-assisted development (Claude Code daily, GitHub Copilot), on top of solid engineering.</p></div>
+    <div class="badges" id="badges"></div>
+    <div class="cert"><span class="pill pill--pink">CERTIFICATION</span><strong>Claude Certified Developer Foundations</strong><span class="cert__by">Anthropic</span><span class="pill pill--ghost-d">Credential link coming soon</span></div>
+  </div>
+</section>
+
+<!-- SERVICES: hanging cards on a wavy thread -->
+<section class="services" id="services" aria-labelledby="h-svc">
+  <div class="sec-head"><h2 id="h-svc">I also work with clients on a project basis</h2><p>Freelance services, alongside a full-time role.</p></div>
+  <div class="thread" id="thread">
+    <svg class="thread__svg" id="threadSvg" aria-hidden="true"><path id="threadPath"/></svg>
+    <div class="thread__track" id="track">
+      <article class="scard c1"><span class="n">01</span><h3>Web design &amp; development</h3><p>Modern, fast websites and web apps, from design to deployment.</p></article>
+      <article class="scard c2"><span class="n">02</span><h3>AI / RAG integration</h3><p>Add retrieval and LLM features to your product, with traceable context.</p></article>
+      <article class="scard c3"><span class="n">03</span><h3>Cloud automation</h3><p>Automate repetitive workflows and pipelines on the cloud.</p></article>
+      <article class="scard c4"><span class="n">04</span><h3>Backend / microservices consulting</h3><p>Architecture and design reviews for APIs and microservices.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT: photo with rotating ring text, fill list -->
+<section class="about" id="about" aria-labelledby="h-about">
+  <div class="wrap about__grid">
+    <div class="about__photo">
+      <div class="photo"><span>JG</span><small>PHOTO PLACEHOLDER</small></div>
+      <svg class="ring-txt" viewBox="0 0 300 300" aria-hidden="true"><defs><path id="rc" d="M150,150 m-118,0 a118,118 0 1,1 236,0 a118,118 0 1,1 -236,0"/></defs><circle cx="150" cy="150" r="118" fill="none" stroke="#F1C6D4" stroke-width="34"/><text><textPath href="#rc" textLength="735" lengthAdjust="spacing">FULL STACK ENGINEER ✦ APPLIED AI ✦ LIMA, PERU ✦ OPEN TO REMOTE ✦ </textPath></text></svg>
+    </div>
+    <div class="about__txt">
+      <p class="label">ABOUT ME</p>
+      <h2 id="h-about">Hi, I'm Jean</h2>
+      <p>I've spent years shipping enterprise software for banking, insurance, healthcare and ERP clients, working through software consultancies. I move between Java and Node.js/TypeScript microservices and React or Angular frontends, picking up whichever side of the stack needs hands.</p>
+      <p>Lately I focus on applied AI: RAG systems, LLM integration and MCP. I use Claude Code and GitHub Copilot every day. I'm looking for a remote, full-time engineering role.</p>
+      <ul class="facts"><li>Lima, Peru</li><li>Lead Engineer @ NTT DATA since Aug 2021</li><li>B.S. Systems Engineering</li></ul>
+      <a class="pill pill--ink pill--lg" href="#" data-placeholder="true" aria-disabled="true">Download CV · coming soon</a>
+    </div>
+  </div>
+  <ul class="filllist" aria-label="Focus"><li><i></i><span data-fill>BACKEND</span></li><li><i></i><span data-fill>FRONTEND</span></li><li><i></i><span data-fill>APPLIED AI</span></li></ul>
+</section>
+
+<!-- LET'S TALK -->
+<section class="talk" id="talk" aria-labelledby="h-talk">
+  <p class="talk__q">Have a role in mind?</p>
+  <button class="talk__btn" id="talkBtn" data-talk aria-haspopup="dialog"><span class="talk__fill" data-text="LET'S TALK">LET'S TALK</span></button>
+  <p class="talk__sub">Tell me about the role or the project.</p>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__grid">
+    <div class="footer__brand"><span class="footer__j">J</span><p>Jean Carlos García<br>Lima, Peru</p></div>
+    <div><p class="label">MENU</p><a href="#work">Work</a><a href="#experience">Experience</a><a href="#services">Services</a><a href="#about">About</a></div>
+    <div><p class="label">ELSEWHERE</p><a href="https://linkedin.com/in/cjcarlosgc" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://github.com/cjcarlosgc" target="_blank" rel="noopener">GitHub ↗</a></div>
+    <p class="footer__c">© 2026 Jean Carlos García</p>
+  </div>
+</footer>
+
+<!-- CONTACT overlay (circle reveal) -->
+<div class="contact" id="contact" role="dialog" aria-modal="true" aria-labelledby="h-contact" hidden>
+  <button class="contact__x" id="contactX" aria-label="Close">✕</button>
+  <span class="contact__j">J</span>
+  <div class="contact__grid">
+    <div class="cvblock">
+      <p class="label">CURRICULUM</p>
+      <p class="cvblock__t">Download my CV, or reach out directly.</p>
+      <a class="pill pill--pink pill--lg" href="#" data-placeholder="true" aria-disabled="true">Download CV (PDF, EN) · coming soon</a>
+      <a class="pill pill--ghost pill--lg" href="mailto:cjcarlosgc@outlook.com">Hire me full-time</a>
+      <a class="cvblock__l" href="mailto:cjcarlosgc@outlook.com?subject=Freelance%20inquiry">Freelance inquiry →</a>
+    </div>
+    <div class="contact__r">
+      <h2 id="h-contact">EVERY GREAT TEAM STARTED WITH A CONVERSATION.</h2>
+      <dl><dt>EMAIL</dt><dd><a href="mailto:cjcarlosgc@outlook.com">cjcarlosgc@outlook.com</a></dd><dt>LINKEDIN</dt><dd><a href="https://linkedin.com/in/cjcarlosgc" target="_blank" rel="noopener">in/cjcarlosgc</a></dd><dt>GITHUB</dt><dd><a href="https://github.com/cjcarlosgc" target="_blank" rel="noopener">cjcarlosgc</a></dd></dl>
+          </div>
+  </div>
+</div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
