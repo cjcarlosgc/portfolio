@@ -231,7 +231,9 @@ const ES = {
   'Download CV (PDF, EN) · coming soon': 'Descargar CV (PDF, EN) · próximamente',
   'Freelance inquiry': 'Consulta freelance',
   'Freelance inquiry →': 'Consulta freelance →',
-  'EVERY GREAT TEAM STARTED WITH A CONVERSATION.': 'TODO GRAN EQUIPO EMPEZÓ CON UNA CONVERSACIÓN.'
+  'EVERY GREAT TEAM STARTED WITH A CONVERSATION.': 'TODO GRAN EQUIPO EMPEZÓ CON UNA CONVERSACIÓN.',
+  'GitHub profile (opens in a new tab)': 'Perfil de GitHub (se abre en una pestaña nueva)',
+  'LinkedIn profile (opens in a new tab)': 'Perfil de LinkedIn (se abre en una pestaña nueva)'
 };
 
 /* Elements with inline markup (data-i18n="key"): innerHTML swap. */
