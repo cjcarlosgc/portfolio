@@ -234,7 +234,9 @@ const ES = {
   'Freelance inquiry →': 'Consulta freelance →',
   'EVERY GREAT TEAM STARTED WITH A CONVERSATION.': 'TODO GRAN EQUIPO EMPEZÓ CON UNA CONVERSACIÓN.',
   'GitHub profile (opens in a new tab)': 'Perfil de GitHub (se abre en una pestaña nueva)',
-  'LinkedIn profile (opens in a new tab)': 'Perfil de LinkedIn (se abre en una pestaña nueva)'
+  'LinkedIn profile (opens in a new tab)': 'Perfil de LinkedIn (se abre en una pestaña nueva)',
+  'GitHub: cjcarlosgc (opens in a new tab)': 'GitHub: cjcarlosgc (se abre en una pestaña nueva)',
+  'LinkedIn: in/cjcarlosgc (opens in a new tab)': 'LinkedIn: in/cjcarlosgc (se abre en una pestaña nueva)'
 };
 
 /* Elements with inline markup (data-i18n="key"): innerHTML swap. */
