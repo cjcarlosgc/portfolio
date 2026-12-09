@@ -240,7 +240,7 @@ const ES = {
 /* Elements with inline markup (data-i18n="key"): innerHTML swap. */
 const HTML_ES = {
   // FROM EXISTING SOURCES (CV ES vocabulary)
-  statement: 'Soy <mark>ingeniero full stack</mark>. Construyo software para bancos como Mibanco, parte del <mark>grupo financiero más grande del Perú</mark>, y <mark>IA aplicada</mark>.'
+  statement: 'Soy <mark>ingeniero full stack</mark>. Construyo software para bancos como Mibanco, parte del <mark>grupo financiero más grande del Perú</mark>, y trabajo con <mark>IA aplicada</mark>.'
 };
 
 /* Identical in Spanish (proper nouns, technology names, UI tokens): no entry needed, no warning. */
