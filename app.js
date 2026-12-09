@@ -476,7 +476,7 @@ if (!reduce) {
   /* About */
   reveal('.about__txt > *', '.about');
   gsap.from('.about__photo', { scale: .7, rotation: -8, autoAlpha: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.about', start: 'top 70%' } });
-  gsap.to('.photo', { yPercent: -6, ease: 'none', scrollTrigger: { trigger: '.about', start: 'top bottom', end: 'bottom top', scrub: true } });
+  // (removed the scroll parallax on .photo: it shifted the portrait off the centre of the rotating text ring)
   $$('[data-fill]').forEach(s => gsap.to(s, { backgroundPosition: '0% 0', ease: 'none', scrollTrigger: { trigger: s, start: 'top 88%', end: 'top 45%', scrub: true } }));
 
   /* Let's talk */
