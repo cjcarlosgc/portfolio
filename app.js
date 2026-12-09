@@ -142,14 +142,14 @@ const form = `<svg viewBox="0 0 200 110" width="100%"><g fill="none" stroke="#2C
 const code = c => `<div style="font:700 4.4rem/1 var(--type);color:${c};letter-spacing:-.05em">{ }</div>`;
 const comps = `<svg viewBox="0 0 200 110" width="100%"><g fill="none" stroke="#2C2C2C" stroke-width="2.5"><rect x="2" y="2" width="196" height="24" rx="6"/><rect x="2" y="34" width="60" height="74" rx="6"/><rect x="70" y="34" width="128" height="34" rx="6" fill="#F1C6D4"/><rect x="70" y="76" width="128" height="32" rx="6"/></g></svg>`;
 const spark = `<svg viewBox="0 0 200 110" width="100%"><g fill="#F1C6D4"><path d="M60 10 L70 45 L105 55 L70 65 L60 100 L50 65 L15 55 L50 45Z"/><path d="M150 20 L155 38 L173 43 L155 48 L150 66 L145 48 L127 43 L145 38Z" fill="#F9F6F0"/><circle cx="150" cy="92" r="8" fill="#F9F6F0"/></g></svg>`;
-const TILES = [
-  { t: 'RAG Test Studio', c: 'Own project · thesis', bg: '#F1C6D4', fg: '#2C2C2C', art: nodes, href: '#project', w2: 1 },
-  { t: 'Mibanco', c: 'Banking · via NTT DATA', bg: '#F9F6F0', fg: '#2C2C2C', art: form, href: '#case-01' },
-  { t: 'Qulqi', c: 'Fintech · via NTT DATA', bg: '#3A2E36', fg: '#F9F6F0', art: bars('#F1C6D4'), href: '#case-02' },
-  { t: 'Interbank', c: 'Banking · via NTT DATA', bg: '#F1C6D4', fg: '#2C2C2C', art: rows('#2C2C2C'), href: '#case-03', w2: 1 },
-  { t: 'La Positiva', c: 'Insurance · via Materia Gris', bg: '#A86E7C', fg: '#FFFFFF', art: rows('#FFFFFF'), href: '#case-04' },
-  { t: 'Omnicanal Salud', c: 'Healthcare', bg: '#2C2C2C', fg: '#F9F6F0', art: phone, href: '#case-05' },
-  { t: 'NavaSoft ERP', c: 'ERP migration', bg: '#FFFFFF', fg: '#2C2C2C', art: grid, href: '#case-06', w2: 1 },
+const TILES = [ // proj: true = a real project (shown in the Projects mosaic); the rest are only used by the hero cards (FL/FLM index into this array: do not reorder)
+  { t: 'RAG Test Studio', c: 'Own project · thesis', bg: '#F1C6D4', fg: '#2C2C2C', art: nodes, href: '#project', w2: 1, proj: true },
+  { t: 'Mibanco', c: 'Banking · via NTT DATA', bg: '#F9F6F0', fg: '#2C2C2C', art: form, href: '#case-01', proj: true },
+  { t: 'Qulqi', c: 'Fintech · via NTT DATA', bg: '#3A2E36', fg: '#F9F6F0', art: bars('#F1C6D4'), href: '#case-02', proj: true },
+  { t: 'Interbank', c: 'Banking · via NTT DATA', bg: '#F1C6D4', fg: '#2C2C2C', art: rows('#2C2C2C'), href: '#case-03', w2: 1, proj: true },
+  { t: 'La Positiva', c: 'Insurance · via Materia Gris', bg: '#A86E7C', fg: '#FFFFFF', art: rows('#FFFFFF'), href: '#case-04', proj: true },
+  { t: 'Omnicanal Salud', c: 'Healthcare', bg: '#2C2C2C', fg: '#F9F6F0', art: phone, href: '#case-05', proj: true },
+  { t: 'NavaSoft ERP', c: 'ERP migration', bg: '#FFFFFF', fg: '#2C2C2C', art: grid, href: '#case-06', w2: 1, proj: true },
   { t: 'Java · Node.js', c: 'Backend', bg: '#D98BA0', fg: '#2C2C2C', art: code('#2C2C2C'), href: '#stack' },
   { t: 'React · Angular', c: 'Frontend', bg: '#FFFFFF', fg: '#2C2C2C', art: comps, href: '#stack' },
   { t: 'RAG · MCP', c: 'Applied AI', bg: '#3A2E36', fg: '#F9F6F0', art: spark, href: '#stack' }
@@ -172,9 +172,11 @@ const stage = $('#stage');
 
 /* work mosaic */
 const tileA = T => `<a class="tile ${T.w2 ? 'w2' : ''}" href="${T.href}">${artHTML(T)}<span class="tile__cap"><b>${T.t}</b> — ${T.c}</span></a>`;
-const r1 = TILES.slice(0, 5), r2 = TILES.slice(5).concat(TILES.slice(0, 2));
-$('#mrow1').innerHTML = r1.concat(r2.slice(0, 3)).map(tileA).join('');
-$('#mrow2').innerHTML = r2.concat(r1.slice(2)).map(tileA).join('');
+/* project tiles only. Each row shows all of them once plus one repeat (so the row is wide enough to drift); row 2 starts halfway through so the same tile never sits above itself */
+const PROJ = TILES.filter(T => T.proj);
+const mrow = from => Array.from({ length: PROJ.length + 1 }, (_, i) => PROJ[(from + i) % PROJ.length]);
+$('#mrow1').innerHTML = mrow(0).map(tileA).join('');
+$('#mrow2').innerHTML = mrow(Math.ceil(PROJ.length / 2)).map(tileA).join('');
 
 /* badges */
 const scallop = (fill) => { let d = ''; for (let k = 0; k <= 360; k += 2) { const a = k * Math.PI / 180, r = 100 + 6 * Math.cos(12 * a); d += (k ? 'L' : 'M') + (110 + r * Math.cos(a)).toFixed(1) + ' ' + (110 + r * Math.sin(a)).toFixed(1); } return `<svg viewBox="0 0 220 220" aria-hidden="true"><path d="${d}Z" fill="${fill}" stroke="#2C2C2C" stroke-width="2"/></svg>`; };
@@ -375,7 +377,7 @@ if (!mobile && matchMedia('(pointer: fine)').matches) {
   });
 }
 ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom top', pin: true, pinSpacing: false });
-[0, 1, 2].forEach(z => gsap.to('.fl.l' + z, { yPercent: -(60 + z * 70), ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } }));
+[0, 1, 2].forEach(z => $('.fl.l' + z) && gsap.to('.fl.l' + z, { yPercent: -(60 + z * 70), ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } }));
 gsap.to('.hero__center', { yPercent: -40, autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '60% top', scrub: true } });
 
 /* ---------- Statement: word fill + floating tags ---------- */
