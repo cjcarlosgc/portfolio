@@ -60,7 +60,7 @@ body:not(.is-intro) .mono-j{display:none}
 .nav{position:fixed;top:16px;left:0;right:0;z-index:400;display:flex;justify-content:center;pointer-events:none}
 .nav__pill{pointer-events:auto;display:flex;align-items:center;gap:22px;background:rgba(33,28,30,.92);backdrop-filter:blur(8px);color:var(--cream);border-radius:999px;padding:7px 8px 7px 14px;box-shadow:0 10px 30px rgba(0,0,0,.18);overflow:hidden;white-space:nowrap}
 .nav__logo{display:flex;align-items:center;gap:6px;text-decoration:none}
-#navJ{display:block;height:30px}
+#navJ{display:block;height:36px;aspect-ratio:363/265;flex:none} /* JG nav mark; app.js sets the exact aspect-ratio from the active file's viewBox */
 #navJ svg{display:block;height:100%;width:auto;overflow:visible}
 .nav__logo b{font:700 1.05rem var(--sans);letter-spacing:-.02em;font-style:italic}
 .nav__links{display:flex;gap:20px}
@@ -71,8 +71,11 @@ body:not(.is-intro) .mono-j{display:none}
 .lang button:focus-visible{outline:2px solid var(--pink);outline-offset:-2px}
 .nav__cta{padding:7px 16px}
 .nav__menu{display:none;background:var(--cream);color:var(--ink);border:0;border-radius:999px;padding:7px 14px;font:700 .7rem var(--type);letter-spacing:.1em}
+/* very narrow phones: the wider JG mark + the longer ES labels must still fit inside the pill */
+@media(max-width:360px){#navJ{height:32px}.nav__pill{padding-left:10px}.nav__cta{padding:7px 12px}.nav__menu{padding:7px 10px}}
 @media(max-width:860px){
   .nav__links{display:none}.nav__menu{display:inline-block}.nav__pill{gap:12px}
+  @media(max-width:360px){.nav__pill{gap:8px}}
   /* dropdown card under the pill. The pill must not clip it (its backdrop-filter makes it the containing block, so the card is positioned against the pill) */
   .nav__pill{position:relative;overflow:visible}
   .nav__links.open{display:flex;flex-direction:column;position:absolute;top:calc(100% + 10px);left:0;right:0;background:var(--plum);border-radius:24px;padding:10px 12px;gap:0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
@@ -373,8 +376,9 @@ main section[tabindex="-1"]:focus{outline:none} /* sections focused by script af
 /* ===== v3 spec overrides ===== */
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #intro{position:fixed;inset:0;z-index:500;background:var(--plum);display:grid;place-items:center;will-change:transform;cursor:pointer}
-.intro-j{height:clamp(96px,15vh,150px);width:auto;transform:translateY(-5vh);overflow:visible}
-/* monogram strokes (intro + nav): geometry comes from the SVG named in MONOGRAM_SRC (app.js); app.js sets --jg-stroke-width per use */
+/* JG is wider than tall (355:257): the aspect-ratio reserves its box before app.js fills it; max-width keeps it inside narrow screens */
+.intro-j{height:clamp(88px,15vh,140px);width:auto;aspect-ratio:355/257;max-width:72vw;transform:translateY(-5vh);overflow:visible}
+/* monogram strokes (intro + nav): geometry comes from the SVGs named in MONOGRAM_SRC / NAV_MONOGRAM_SRC (app.js); app.js sets --jg-stroke-width per use */
 .mono path{fill:none;stroke:var(--jg-color,var(--pink));stroke-width:var(--jg-stroke-width,7);stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1000}
 .mono__spark{fill:var(--jg-color,var(--pink))}
 .intro-skip{position:absolute;right:20px;bottom:18px;background:none;border:0;color:rgba(249,246,240,.7);font:400 11px/1 var(--type);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;padding:12px}
