@@ -206,18 +206,18 @@ const ES = {
   'Web design & development': 'Diseño y desarrollo web',
   'Modern, fast websites and web apps, from design to deployment.': 'Sitios y aplicaciones web modernos y rápidos, del diseño al despliegue.',
   'AI / RAG integration': 'Integración de IA / RAG',
-  'Add retrieval and LLM features to your product, with traceable context.': 'Agrega funciones de recuperación y LLM a tu producto, con contexto trazable.',
+  'Add retrieval and LLM features to your product, with traceable context.': 'Agrega capacidades de RAG y LLM a tu producto, con contexto trazable.',
   'Cloud automation': 'Automatización en la nube',
   'Automate repetitive workflows and pipelines on the cloud.': 'Automatiza flujos de trabajo y pipelines repetitivos en la nube.',
   'Backend / microservices consulting': 'Consultoría de backend / microservicios',
   'Architecture and design reviews for APIs and microservices.': 'Revisiones de arquitectura y diseño para APIs y microservicios.',
   // -- about
   'PHOTO PLACEHOLDER': 'ESPACIO PARA FOTO',
-  'FULL STACK ENGINEER ✦ APPLIED AI ✦ LIMA, PERU ✦ OPEN TO REMOTE ✦': 'FULL STACK ENGINEER ✦ IA APLICADA ✦ LIMA, PERÚ ✦ DISPONIBLE EN REMOTO ✦',
+  'FULL STACK ENGINEER ✦ APPLIED AI ✦ LIMA, PERU ✦ OPEN TO REMOTE ✦': 'FULL STACK ENGINEER ✦ IA APLICADA ✦ LIMA, PERÚ ✦ DISPONIBLE PARA REMOTO ✦',
   'ABOUT ME': 'SOBRE MÍ',
   'Hi, I\'m Jean': 'Hola, soy Jean',
-  'I\'ve spent years shipping enterprise software for banking, insurance, healthcare and ERP clients, working through software consultancies. I move between Java and Node.js/TypeScript microservices and React or Angular frontends, picking up whichever side of the stack needs hands.': 'Llevo años entregando software empresarial para clientes de banca, seguros, salud y ERP, trabajando a través de consultoras de software. Alterno entre microservicios en Java y Node.js/TypeScript y frontends en React o Angular, tomando el lado del stack que necesite manos.',
-  'Lately I focus on applied AI: RAG systems, LLM integration and MCP. I use Claude Code and GitHub Copilot every day. I\'m looking for a remote, full-time engineering role.': 'Últimamente me enfoco en IA aplicada: sistemas RAG, integración de LLMs y MCP. Uso Claude Code y GitHub Copilot todos los días. Busco un rol de ingeniería remoto y a tiempo completo.',
+  'I\'ve spent years shipping enterprise software for banking, insurance, healthcare and ERP clients, working through software consultancies. I move between Java and Node.js/TypeScript microservices and React or Angular frontends, picking up whichever side of the stack needs hands.': 'Llevo años desarrollando software empresarial para clientes de banca, seguros, salud y ERP, trabajando a través de consultoras de software. Alterno entre microservicios en Java y Node.js/TypeScript y frontends en React o Angular, según lo que requiera el backlog.',
+  'Lately I focus on applied AI: RAG systems, LLM integration and MCP. I use Claude Code and GitHub Copilot every day. I\'m looking for a remote, full-time engineering role.': 'Últimamente me enfoco en IA aplicada: sistemas RAG, integración de LLMs y MCP. Uso Claude Code y GitHub Copilot todos los días. Busco un rol de ingeniería remoto, a tiempo completo.',
   'Download CV · coming soon': 'Descargar CV · próximamente',
   'Focus': 'Enfoque',
   // -- talk / footer / contact
@@ -237,7 +237,7 @@ const ES = {
 /* Elements with inline markup (data-i18n="key"): innerHTML swap. */
 const HTML_ES = {
   // FROM EXISTING SOURCES (CV ES vocabulary)
-  statement: 'Soy <mark>ingeniero full stack</mark>. Construyo software para bancos como Mibanco, parte del <mark>grupo financiero más grande del Perú</mark>, con <mark>IA aplicada</mark> encima.'
+  statement: 'Soy <mark>ingeniero full stack</mark>. Construyo software para bancos como Mibanco, parte del <mark>grupo financiero más grande del Perú</mark>, y <mark>IA aplicada</mark>.'
 };
 
 /* Identical in Spanish (proper nouns, technology names, UI tokens): no entry needed, no warning. */
