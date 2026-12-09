@@ -11,7 +11,7 @@ const bar = (w, c = '') => `<i class="bar ${c}" style="width:${w}%"></i>`;
 const tag = t => `<span class="hl-tag">${t}</span>`;
 const browser = body => `<div class="wf" role="img" aria-label="Illustrative recreation of a web interface, with one highlighted area showing the part I built"><div class="wf-top"><i></i><i></i><i></i><b></b></div><div class="wf-body">${body}</div></div>`;
 
-/* ---------- Wireframes (illustrative, fictitious data, portfolio palette) ---------- */
+/* ---------- Wireframes (illustrative recreations, spec §9: fictional data only, e.g. "Alex Rivera", "Account •••• 1234", round amounts; otherwise grey bars. No KPIs/metrics) ---------- */
 const WF = {
   portal: browser(`
     <div class="g2" style="grid-template-columns:auto 1fr auto;align-items:center"><span class="box" style="padding:3px 8px">LOGO</span><span>${bar(60)}</span><span class="btnw l">Sign in</span></div>
@@ -26,7 +26,7 @@ const WF = {
     <div class="side"><div class="nav-s"><span class="on">Reports</span><span>Customers</span><span>Payouts</span><span>Settings</span></div>
     <div style="display:grid;gap:8px">
       <div class="g3" style="grid-template-columns:1fr 1fr auto;align-items:center"><div class="inp">Partner: Sample Co.</div><div class="inp">Jan – Jun</div><span class="btnw l">Export</span></div>
-      <div class="g3"><div class="box kpi">Customers<b>1,248</b></div><div class="box kpi">Volume<b>86.4K</b></div><div class="box kpi">Active<b>92%</b></div></div>
+      <div class="g3"><div class="box kpi">Customers${bar(70)}</div><div class="box kpi">Volume${bar(50)}</div><div class="box kpi">Active${bar(60)}</div></div>
       <div class="box hl">${tag('My part: ETL + dashboard')}<div class="chart" style="margin-top:6px"><i style="height:35%"></i><i style="height:52%"></i><i style="height:44%"></i><i style="height:70%"></i><i style="height:60%"></i><i style="height:88%"></i></div></div>
       <div class="tbl"><div style="grid-template-columns:2fr 1fr 1fr"><span>Customer</span><span>Date</span><span>Status</span></div><div style="grid-template-columns:2fr 1fr 1fr">${bar(70)}${bar(60)}<span class="st ok">Paid</span></div><div style="grid-template-columns:2fr 1fr 1fr">${bar(55)}${bar(60)}<span class="st">Open</span></div></div>
     </div></div>`),
@@ -35,11 +35,11 @@ const WF = {
     <div class="g2" style="grid-template-columns:1.6fr 1fr;align-items:start">
       <div class="tbl hl">${tag('My part: UI + services')}
         <div style="grid-template-columns:.8fr 1.4fr 1fr 1fr"><span>Ref</span><span>Request</span><span>Amount</span><span>Status</span></div>
-        <div style="grid-template-columns:.8fr 1.4fr 1fr 1fr"><span>#1042</span>${bar(80)}<span>2,500</span><span class="st ok">Approved</span></div>
-        <div style="grid-template-columns:.8fr 1.4fr 1fr 1fr"><span>#1043</span>${bar(65)}<span>8,000</span><span class="st">Pending</span></div>
-        <div style="grid-template-columns:.8fr 1.4fr 1fr 1fr"><span>#1044</span>${bar(75)}<span>1,200</span><span class="st ok">Paid</span></div>
-        <div style="grid-template-columns:.8fr 1.4fr 1fr 1fr"><span>#1045</span>${bar(60)}<span>4,300</span><span class="st">Review</span></div></div>
-      <div class="box"><div class="h8">Request #1043</div>${bar(90)}${bar(60)}${bar(75)}<div class="stp"><i class="on"></i><i class="on"></i><i></i></div><span class="btnw">Approve</span> <span class="btnw l">Reject</span></div>
+        <div style="grid-template-columns:.8fr 1.4fr 1fr 1fr">${bar(60)}${bar(80)}<span>$1,250.00</span><span class="st ok">Approved</span></div>
+        <div style="grid-template-columns:.8fr 1.4fr 1fr 1fr">${bar(60)}${bar(65)}<span>$2,000.00</span><span class="st">Pending</span></div>
+        <div style="grid-template-columns:.8fr 1.4fr 1fr 1fr">${bar(60)}${bar(75)}<span>$500.00</span><span class="st ok">Paid</span></div>
+        <div style="grid-template-columns:.8fr 1.4fr 1fr 1fr">${bar(60)}${bar(60)}<span>$1,000.00</span><span class="st">Review</span></div></div>
+      <div class="box"><div class="h8">Request</div><div>Alex Rivera</div><div>Account •••• 1234</div>${bar(75)}<div class="stp"><i class="on"></i><i class="on"></i><i></i></div><span class="btnw">Approve</span> <span class="btnw l">Reject</span></div>
     </div>`),
   ins: browser(`
     <div class="g2" style="grid-template-columns:auto 1fr auto;align-items:center"><span class="box" style="padding:3px 8px">LOGO</span><span>${bar(55)}</span><span class="btnw l">My policies</span></div>
@@ -47,11 +47,11 @@ const WF = {
       <div class="box"><div class="h8">Get a quote</div><div class="stp"><i class="on"></i><i></i><i></i></div>
         <div class="inp">Policy type</div><div class="g2"><div class="inp">Start date</div><div class="inp">Coverage</div></div>
         <div style="margin:4px 0">◉ Basic &nbsp; ○ Standard &nbsp; ○ Plus</div><span class="btnw">Calculate</span></div>
-      <div class="box hl">${tag('Summary panel')}<div class="h8" style="margin-top:4px">Quote summary</div>${bar(85)}${bar(65)}<div class="h8" style="margin-top:6px">Total: 0.00</div><span class="btnw">Continue</span></div>
+      <div class="box hl">${tag('Summary panel')}<div class="h8" style="margin-top:4px">Quote summary</div>${bar(85)}${bar(65)}<div class="h8" style="margin-top:6px">Total: $1,250.00</div><span class="btnw">Continue</span></div>
     </div>
     <div class="g3"><div class="blk">${bar(70)}${bar(50)}</div><div class="blk">${bar(70)}${bar(50)}</div><div class="blk">${bar(70)}${bar(50)}</div></div>`),
   health: `<div class="phone" role="img" aria-label="Illustrative recreation of a video-call screen between a patient and a doctor, with one highlighted area"><div class="phone__in"><div class="phone__sp"></div>
-    <div class="box hl" style="text-align:center;padding:12px 6px;align-self:stretch;display:grid;align-content:center">${tag('My part: web + mobile UI')}<div class="av"></div>Dr. Sample Name${bar(50)}<span class="st" style="justify-self:center">● 12:04</span></div>
+    <div class="box hl" style="text-align:center;padding:12px 6px;align-self:stretch;display:grid;align-content:center">${tag('My part: web + mobile UI')}<div class="av"></div>Dr. Alex Rivera${bar(50)}<span class="st" style="justify-self:center">● 12:04</span></div>
     <div class="pip">You</div><div class="ctrl"><i>🎤</i><i>📷</i><i class="end">✕</i><i>💬</i></div><div class="g2"><span class="btnw l" style="text-align:center">Notes</span><span class="btnw" style="text-align:center">Prescription</span></div></div></div>`,
   erp: browser(`
     <div class="side"><div class="nav-s"><span class="on">Sales</span><span>Stock</span><span>Purchases</span><span>Finance</span></div>
@@ -59,9 +59,9 @@ const WF = {
       <div class="g3" style="grid-template-columns:1fr 1fr auto;align-items:center"><div class="inp">Period</div><div class="inp">Warehouse</div><span class="btnw">Filter</span></div>
       <div class="g2" style="grid-template-columns:1.5fr 1fr">
         <div class="tbl hl">${tag('My part: grid + services')}<div style="grid-template-columns:1fr 1.4fr .8fr .8fr"><span>Code</span><span>Item</span><span>Qty</span><span>Total</span></div>
-          <div style="grid-template-columns:1fr 1.4fr .8fr .8fr"><span>A-001</span>${bar(75)}<span>120</span><span>3.2K</span></div>
-          <div style="grid-template-columns:1fr 1.4fr .8fr .8fr"><span>A-002</span>${bar(60)}<span>45</span><span>1.1K</span></div>
-          <div style="grid-template-columns:1fr 1.4fr .8fr .8fr"><span>B-017</span>${bar(70)}<span>300</span><span>7.9K</span></div></div>
+          <div style="grid-template-columns:1fr 1.4fr .8fr .8fr"><span>A-001</span>${bar(75)}${bar(50)}${bar(60)}</div>
+          <div style="grid-template-columns:1fr 1.4fr .8fr .8fr"><span>A-002</span>${bar(60)}${bar(35)}${bar(45)}</div>
+          <div style="grid-template-columns:1fr 1.4fr .8fr .8fr"><span>B-017</span>${bar(70)}${bar(60)}${bar(70)}</div></div>
         <div class="box"><div class="h8">Sales by month</div><div class="chart" style="margin-top:6px"><i style="height:40%"></i><i style="height:62%"></i><i style="height:50%"></i><i style="height:82%"></i></div></div>
       </div></div></div>`)
 };
@@ -74,37 +74,31 @@ const NTT = ['Java', 'Quarkus', 'Node.js', 'TypeScript', 'NestJS', 'Angular', 'R
 
 const CASES = [
   { n: '01', sector: 'BANKING', title: 'Mibanco · Grupo Credicorp · via NTT DATA', meta: 'Full stack · Jun 2024 – present', wf: 'portal',
-    cap: 'Self-service portal and savings-account flow',
     ctx: 'Digital channels for a bank: a self-service web portal and the landing page and web portal for opening savings accounts.',
     built: 'Built the frontend of the self-service web portal, then the microservices behind the savings-account landing page and web portal.',
     flow: [[{ t: 'Landing page', s: 'frontend' }, { t: 'Web portal', s: 'frontend' }], [{ t: 'API layer', s: 'microservices', hl: 1 }], [{ t: 'Accounts service', hl: 1 }, { t: 'Auth', s: 'OAuth / JWT' }], [{ t: 'Data store', ext: 1 }]],
     stack: NTT, stackNote: 'across my NTT DATA work' },
   { n: '02', sector: 'FINTECH', title: 'Qulqi · via NTT DATA', meta: 'Full stack · Jan – Jun 2024', wf: 'dash',
-    cap: 'Partner reporting dashboard',
     ctx: 'A reporting module for Qulqi\'s partners, so each partner can see data about its own customers.',
     built: 'Built the Node.js ETL process that feeds the reports and the React dashboard (with TanStack) that partners use.',
     flow: [[{ t: 'Source data', ext: 1 }], [{ t: 'Node.js ETL', hl: 1 }], [{ t: 'Reporting data' }], [{ t: 'React + TanStack dashboard', hl: 1 }]],
     stack: ['Node.js', 'ETL', 'React', 'TanStack'] },
   { n: '03', sector: 'BANKING', title: 'Interbank · via NTT DATA', meta: 'Full stack · Aug 2021 – Dec 2023', wf: 'back',
-    cap: 'Back-office request queue',
     ctx: 'Banking projects for credit cards, loans, disbursements and back office.',
     built: 'Full stack delivery across these projects: web interfaces and the backend services behind them.',
     flow: [[{ t: 'Back-office UI', s: 'frontend', hl: 1 }, { t: 'Customer web', s: 'frontend' }], [{ t: 'Cards service', hl: 1 }, { t: 'Loans service', hl: 1 }, { t: 'Disbursements', hl: 1 }], [{ t: 'Database', ext: 1 }]],
     stack: NTT, stackNote: 'across my NTT DATA work' },
   { n: '04', sector: 'INSURANCE', title: 'La Positiva · via Materia Gris', meta: 'Full stack · 2017 – 2019', wf: 'ins',
-    cap: 'Quote flow for an insurance product',
     ctx: 'Insurance software for La Positiva, delivered through the consultancy Materia Gris.',
     built: 'Full stack work on web and mobile applications at Materia Gris. <span class="pending">[scope details pending from Jean]</span>',
     flow: [[{ t: 'Web app', s: 'React' }, { t: 'Mobile app', s: 'Xamarin' }], [{ t: 'ASP.NET Core API', hl: 1 }], [{ t: 'SQL Server / Oracle', ext: 1 }]],
     stack: ['React', 'Redux', 'ASP.NET Core', 'Xamarin', 'SQL Server', 'Oracle'] },
   { n: '05', sector: 'HEALTHCARE', title: 'Omnicanal Salud', meta: 'Full stack · 2021', wf: 'health',
-    cap: 'Patient–doctor video call',
     ctx: 'A platform to connect patients and doctors, with video calls.',
     built: 'Full stack: web (React) and mobile (React Native) interfaces with real-time video calls, plus the ASP.NET Core services behind them.',
     flow: [[{ t: 'Web', s: 'React' }, { t: 'Mobile', s: 'React Native' }], [{ t: 'ASP.NET Core services', hl: 1 }], [{ t: 'SQL Server' , ext: 1}, { t: 'Video API', ext: 1 }]],
     stack: ['React', 'React Native', 'TypeScript', 'ASP.NET Core', 'SQL Server', 'Vonage API'] },
   { n: '06', sector: 'ERP', title: 'NavaSoft ERP', meta: 'Full stack · 2019 – 2021', wf: 'erp',
-    cap: 'ERP data grid and reports',
     ctx: 'Migration of a legacy FoxPro ERP to a modern web application.',
     built: 'Full stack: moved the system from FoxPro to an Angular frontend and ASP.NET Core web services, including charts and data grids.',
     flow: [[{ t: 'Legacy FoxPro ERP', ext: 1 }], [{ t: 'ASP.NET Core services', hl: 1 }], [{ t: 'Angular UI', hl: 1 }]],
@@ -120,9 +114,9 @@ const mobile = innerWidth < 700;
 $('#cases').innerHTML = CASES.map(c => `
   <article class="case" id="case-${c.n}" aria-label="${c.title}">
     <div class="deck">
-      <div class="deck__f"><div class="deck__st"><span class="deck__b b1"></span><span class="deck__b b2"></span><span class="ill">ILLUSTRATIVE RECREATION</span>${WF[c.wf]}</div><p class="deck__cap">${c.cap} · fictitious data</p></div></div>
+      <div class="deck__f"><div class="deck__st"><span class="deck__b b1"></span><span class="deck__b b2"></span><span class="ill">Illustrative recreation</span>${WF[c.wf]}</div><p class="deck__cap">Illustrative recreation with fictional data. Not the client's actual interface.</p></div></div>
     <div class="case__txt">
-      <div class="row"><span class="tagp p">CASE ${c.n}</span><span class="tagp">${c.sector}</span><span class="tagp">NDA</span></div>
+      <div class="row"><span class="tagp p">CASE ${c.n}</span><span class="tagp">${c.sector}</span><span class="tagp">FULL STACK</span></div>
       <h3>${c.title}</h3><p class="case__meta">${c.meta}</p>
       <div class="blockv"><span class="k">CONTEXT</span><p>${c.ctx}</p></div>
       <div class="blockv"><span class="k">WHAT I BUILT</span><p>${c.built}</p></div>

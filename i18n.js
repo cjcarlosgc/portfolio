@@ -78,7 +78,9 @@ const ES = {
   // -- experience (cases)
   'Enterprise experience': 'Experiencia empresarial',
   'Full stack work for banking, fintech, insurance, healthcare and ERP clients. Interfaces are illustrative recreations with fictitious data and no client logos.': 'Trabajo full stack para clientes de banca, fintech, seguros, salud y ERP. Las interfaces son recreaciones ilustrativas con datos ficticios y sin logos de clientes.',
-  'ILLUSTRATIVE RECREATION': 'RECREACIÓN ILUSTRATIVA',
+  'Illustrative recreation': 'Recreación ilustrativa',
+  'Illustrative recreation with fictional data. Not the client\'s actual interface.': 'Recreación ilustrativa con datos ficticios. No es la interfaz real del cliente.',
+  'FULL STACK': 'FULL STACK',
   'Illustrative recreation of a web interface, with one highlighted area showing the part I built': 'Recreación ilustrativa de una interfaz web, con un área resaltada que muestra la parte que construí',
   'Illustrative recreation of a video-call screen between a patient and a doctor, with one highlighted area': 'Recreación ilustrativa de una pantalla de videollamada entre un paciente y un médico, con un área resaltada',
   'CASE 01': 'CASO 01', 'CASE 02': 'CASO 02', 'CASE 03': 'CASO 03', 'CASE 04': 'CASO 04', 'CASE 05': 'CASO 05', 'CASE 06': 'CASO 06',
@@ -99,13 +101,6 @@ const ES = {
   'Full stack work on web and mobile applications at Materia Gris.': 'Trabajo full stack en aplicaciones web y móviles en Materia Gris.',
   '[scope details pending from Jean]': '[detalles del alcance pendientes de Jean]',
   'A platform to connect patients and doctors, with video calls.': 'Una plataforma para conectar pacientes y médicos, con videollamadas.',
-  // captions
-  'Self-service portal and savings-account flow · fictitious data': 'Portal de autoservicio y flujo de cuentas de ahorro · datos ficticios',
-  'Partner reporting dashboard · fictitious data': 'Dashboard de reportes para socios · datos ficticios',
-  'Back-office request queue · fictitious data': 'Cola de solicitudes de back office · datos ficticios',
-  'Quote flow for an insurance product · fictitious data': 'Flujo de cotización de un producto de seguros · datos ficticios',
-  'Patient–doctor video call · fictitious data': 'Videollamada paciente–médico · datos ficticios',
-  'ERP data grid and reports · fictitious data': 'Grilla de datos y reportes del ERP · datos ficticios',
   // flow diagrams
   'Web portal': 'Portal web',
   'API layer': 'Capa de API',
@@ -162,7 +157,7 @@ const ES = {
   'Approved': 'Aprobado',
   'Pending': 'Pendiente',
   'Review': 'En revisión',
-  'Request #1043': 'Solicitud #1043',
+  'Account •••• 1234': 'Cuenta •••• 1234',
   'Approve': 'Aprobar',
   'Reject': 'Rechazar',
   'My policies': 'Mis pólizas',
@@ -175,7 +170,6 @@ const ES = {
   'Summary panel': 'Panel de resumen',
   'Quote summary': 'Resumen de cotización',
   'My part: web + mobile UI': 'Mi parte: UI web + móvil',
-  'Dr. Sample Name': 'Dr. Nombre Ejemplo',
   'You': 'Tú',
   'Notes': 'Notas',
   'Prescription': 'Receta',
@@ -237,8 +231,8 @@ const HTML_ES = {
 };
 
 /* Identical in Spanish (proper nouns, technology names, UI tokens): no entry needed, no warning. */
-const SAME = new Set(['EN', 'ES', 'English', 'Español', 'JG', 'LOGO', 'NDA', 'ERP', 'ETL', 'FINTECH', 'Fintech', 'STACK', 'Stack', 'BACKEND', 'Backend', 'FRONTEND', 'Frontend', 'frontend',
-  'Full stack', 'Plan A', 'Plan B', 'Ref', 'Stock', 'Total', 'Total: 0.00', 'Web', 'Auth', 'Check', 'EMAIL', 'LINKEDIN', 'GITHUB', 'LinkedIn ↗', 'GitHub ↗', 'in/cjcarlosgc', 'cjcarlosgc', 'cjcarlosgc@outlook.com',
+const SAME = new Set(['EN', 'ES', 'English', 'Español', 'JG', 'LOGO', 'ERP', 'ETL', 'FINTECH', 'Fintech', 'STACK', 'Stack', 'BACKEND', 'Backend', 'FRONTEND', 'Frontend', 'frontend',
+  'Full stack', 'Plan A', 'Plan B', 'Ref', 'Stock', 'Total', 'Total: $1,250.00', 'Alex Rivera', 'Dr. Alex Rivera', 'Web', 'Auth', 'Check', 'EMAIL', 'LINKEDIN', 'GITHUB', 'LinkedIn ↗', 'GitHub ↗', 'in/cjcarlosgc', 'cjcarlosgc', 'cjcarlosgc@outlook.com',
   'Jean Carlos García', '© 2026 Jean Carlos García', 'JEAN GARCÍA', 'LIMA', 'INTERBANK', 'MIBANCO', '(GRUPO CREDICORP)', 'QULQI', 'LA POSITIVA', 'OMNICANAL SALUD', 'NAVASOFT',
   'Interbank', 'Mibanco', 'Qulqi', 'La Positiva', 'Omnicanal Salud', 'NavaSoft ERP', 'RAG Test Studio', 'RAG Test', 'Studio', 'Anthropic', 'Claude Certified Developer Foundations',
   'GitHub', 'GitHub Integration API', 'Developer Console', 'RAG Core API', 'Test Execution Sandbox', 'Supabase', 'OpenAI', 'embeddings', 'LLM', 'webhooks', 'Landing page',
