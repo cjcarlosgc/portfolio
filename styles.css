@@ -59,8 +59,9 @@ body:not(.is-intro) .mono-j{display:none}
 /* ---------- NAV ---------- */
 .nav{position:fixed;top:16px;left:0;right:0;z-index:400;display:flex;justify-content:center;pointer-events:none}
 .nav__pill{pointer-events:auto;display:flex;align-items:center;gap:22px;background:rgba(33,28,30,.92);backdrop-filter:blur(8px);color:var(--cream);border-radius:999px;padding:7px 8px 7px 14px;box-shadow:0 10px 30px rgba(0,0,0,.18);overflow:hidden;white-space:nowrap}
-.nav__logo{display:flex;align-items:center;gap:6px;text-decoration:none}
-#navJ{display:block;height:36px;aspect-ratio:363/265;flex:none} /* JG nav mark; app.js sets the exact aspect-ratio from the active file's viewBox */
+/* logo link: 44x44 target around the 32px mark; the negative margin keeps the pill as tall as the mark needs (the extra 6px above/below sit in the pill's padding) */
+.nav__logo{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;min-width:44px;min-height:44px;margin:-6px 0}
+#navJ{display:block;height:32px;aspect-ratio:363/265;flex:none} /* JG nav mark; app.js sets the exact aspect-ratio from the active file's viewBox */
 #navJ svg{display:block;height:100%;width:auto;overflow:visible}
 /* static JG marks ([data-jg], filled by app.js from NAV_MONOGRAM_SRC): pink strokes, sized by the height of each use */
 .jgmark{display:block;width:fit-content;aspect-ratio:363/265;--jg-color:var(--pink)}
@@ -75,7 +76,7 @@ body:not(.is-intro) .mono-j{display:none}
 .nav__cta{padding:7px 16px}
 .nav__menu{display:none;background:var(--cream);color:var(--ink);border:0;border-radius:999px;padding:7px 14px;font:700 .7rem var(--type);letter-spacing:.1em}
 /* very narrow phones: the wider JG mark + the longer ES labels must still fit inside the pill */
-@media(max-width:360px){#navJ{height:32px}.nav__pill{padding-left:10px}.nav__cta{padding:7px 12px}.nav__menu{padding:7px 10px}}
+@media(max-width:360px){.nav__pill{padding-left:10px}.nav__cta{padding:7px 12px}.nav__menu{padding:7px 10px}}
 @media(max-width:860px){
   .nav__links{display:none}.nav__menu{display:inline-block}.nav__pill{gap:12px}
   @media(max-width:360px){.nav__pill{gap:8px}}
