@@ -222,8 +222,9 @@ $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   if (id.length < 2) { if (a.getAttribute('aria-disabled') === 'true') e.preventDefault(); return; } // "coming soon" placeholders go nowhere
   const t = $(id); if (!t) return;
   e.preventDefault();
+  // "#hero" = back to top (nav logo, footer mark): scroll to 0, not to the element, because the pinned hero measures 900px too low once scrolled past
   if (reduce) t.scrollIntoView({ behavior: 'auto', block: 'start' }); // plain instant jump
-  else lenis.scrollTo(t, { duration: 1.6, easing: x => 1 - Math.pow(1 - x, 4) });
+  else lenis.scrollTo(id === '#hero' ? 0 : t, { duration: 1.6, easing: x => 1 - Math.pow(1 - x, 4) });
   if (nl.contains(a) && menuOpen()) { // menu link: close the menu and carry focus to the section, so it is not lost with the hidden link
     setMenu(false); t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true });
   }
@@ -299,7 +300,8 @@ function parseMono(text) {
 const introSvg = $('#introJ'), navJ = $('#navJ');
 let mono = null, monoNav = null, introPaths = [], navPaths = [], navSvg = null, monoSpark = null;
 /* static copies of the nav mark: every [data-jg] element (contact corner, footer brand) gets the same SVG as the nav logo, fully drawn */
-const jgMarks = $$('[data-jg]');
+const jgMarks = $$('[data-jg]'), toTop = $('#toTop');
+let topPaths = [], topTl = null; // footer "Back to top" mark
 function monoPaths(svg, m) {
   return m.paths.map(p => { const el = document.createElementNS(SVG_NS, 'path'); el.setAttribute('d', p.d); el.setAttribute('pathLength', '1000'); svg.appendChild(el); return el; });
 }
@@ -318,7 +320,7 @@ function buildMono(m, nav) {
     return [svg, paths];
   };
   [navSvg, navPaths] = navMark(navJ);
-  jgMarks.forEach(el => navMark(el));
+  jgMarks.forEach(el => { const [, paths] = navMark(el); if (toTop && toTop.contains(el)) topPaths = paths; });
   if (!introSvg) return;
   introSvg.setAttribute('viewBox', m.vb.join(' ')); introSvg.style.setProperty('--jg-stroke-width', m.sw); introSvg.style.aspectRatio = m.vb[2] + ' / ' + m.vb[3];
   introSvg.replaceChildren(); introPaths = monoPaths(introSvg, m);
@@ -335,6 +337,21 @@ function drawMono(tl, paths, data, at, total) {
     const d = data.paths[i].share * total;
     tl.set(p, { opacity: 1 }, at).to(p, { strokeDashoffset: 0, duration: d, ease: 'power2.inOut' }, at); at += d;
   });
+}
+/* footer "Back to top": the JG redraws itself on mouse hover and on :focus-visible (J, then G; .9 s in total, split by each
+   path's duration share). A new trigger restarts it cleanly; nothing happens on leave/blur, so the mark ends fully drawn.
+   Reduced motion: no redraw at all (styles.css only dims the mark). */
+function redrawTop() {
+  if (reduce || !topPaths.length) return;
+  if (topTl) topTl.kill();
+  gsap.set(topPaths, { strokeDashoffset: 1000 });
+  topTl = gsap.timeline();
+  let at = 0;
+  topPaths.forEach((p, i) => { const d = monoNav.paths[i].share * .9; topTl.to(p, { strokeDashoffset: 0, duration: d, ease: 'power2.out' }, at); at += d; });
+}
+if (toTop) {
+  toTop.addEventListener('mouseenter', redrawTop);
+  toTop.addEventListener('focus', () => { if (toTop.matches(':focus-visible')) redrawTop(); });
 }
 let monoData = null, monoNavData = null;
 const monoGet = src => fetch(src).then(r => { if (!r.ok) throw new Error('monogram: HTTP ' + r.status); return r.text(); }).then(parseMono);

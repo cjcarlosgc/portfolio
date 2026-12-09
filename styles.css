@@ -317,7 +317,13 @@ main section[tabindex="-1"]:focus{outline:none} /* sections focused by script af
 .footer__j{height:52px}
 .footer__brand p{font:700 .7rem/1.6 var(--type);letter-spacing:.12em;opacity:.7;margin-top:8px}
 .footer a{display:block;text-decoration:none;font:500 .9rem var(--sans);opacity:.85;margin-bottom:6px}.footer a:hover{color:var(--pink)}
-.footer__c{font:700 .66rem var(--type);letter-spacing:.12em;opacity:.55;align-self:end}
+.footer__bottom{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.footer__c{font:700 .66rem var(--type);letter-spacing:.12em;opacity:.55}
+/* Back to top: nav-size JG (32px high) inside a >= 44x44 target; app.js redraws the strokes on hover / focus-visible */
+.footer a.footer__top{display:flex;align-items:center;justify-content:center;flex:none;min-width:44px;min-height:44px;padding:6px 8px;margin:0 -8px 0 0;border-radius:12px;opacity:1}
+.footer__top .jgmark{height:32px}
+.footer__top:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.footer a.footer__top:hover,.footer a.footer__top:focus-visible{opacity:.6}} /* no redraw: the mark only dims */
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.intro,.mono-j{display:none}.fillwords .w{opacity:1}}
 /* Flow diagram (HTML) */

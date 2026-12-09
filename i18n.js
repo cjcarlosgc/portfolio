@@ -225,6 +225,7 @@ const ES = {
   'LET\'S TALK': 'HABLEMOS',
   'Tell me about the role or the project.': 'Cuéntame sobre el rol o el proyecto.',
   'ELSEWHERE': 'EN OTROS SITIOS',
+  'Back to top': 'Volver arriba',
   'Close': 'Cerrar',
   'CURRICULUM': 'CURRÍCULUM',
   'Download my CV, or reach out directly.': 'Descarga mi CV o escríbeme directamente.',
