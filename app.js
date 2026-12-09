@@ -107,7 +107,12 @@ const CASES = [
 
 /* =================== v2 =================== */
 gsap.registerPlugin(ScrollTrigger);
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Reduced motion (spec §13): read once at load. With `reduce` no tween, ScrollTrigger, Lenis or cursor follower is created and
+   everything renders in its final state (the CSS side is the prefers-reduced-motion block in styles.css). If the user flips the OS
+   setting while the page is open, the page reloads so the whole setup is rebuilt for the new setting. */
+const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
+const reduce = reduceMQ.matches;
+reduceMQ.addEventListener('change', () => location.reload());
 const mobile = innerWidth < 700;
 
 /* ---------- Cases (deck layout) ---------- */
@@ -154,11 +159,13 @@ const artHTML = T => `<div class="art" style="background:${T.bg};color:${T.fg}">
 const FL = [ // [tileIndex, left%, top%, width px, layer 0-2, rotZ, rotY]
   [0, 9, 20, 200, 2, -6, 22], [2, 26, 58, 150, 1, 5, 14], [8, 4, 66, 130, 0, 7, 28], [1, 70, 16, 170, 1, 6, -18],
   [9, 83, 50, 190, 2, -5, -24], [3, 60, 66, 160, 0, -7, -10], [6, 38, 8, 120, 0, 4, 8], [7, 86, 6, 120, 0, -8, -30]];
-const FLM = [[0, -8, 8, 150, 2, -6, 18], [9, 64, 6, 140, 1, 6, -18], [2, -6, 70, 140, 1, 5, 14], [3, 62, 74, 150, 2, -6, -16]];
+/* mobile: 4 small cards anchored to the corners with px insets, so they sit fully inside any viewport >= 320px wide (tilt and
+   idle drift included); the top pair clears the nav pill, the bottom pair clears the micro label. [tileIndex, css position, width px, layer, rotZ, rotY] */
+const FLM = [[0, 'left:16px;top:86px', 108, 2, -6, 18], [9, 'right:16px;top:98px', 100, 1, 6, -18], [2, 'left:16px;bottom:74px', 100, 1, 5, 14], [3, 'right:16px;bottom:62px', 108, 2, -6, -16]];
 const stage = $('#stage');
-(mobile ? FLM : FL).forEach(([ti, l, t, w, z, rz, ry]) => {
+(mobile ? FLM : FL.map(([ti, l, t, w, z, rz, ry]) => [ti, `left:${l}%;top:${t}%`, w, z, rz, ry])).forEach(([ti, pos, w, z, rz, ry]) => {
   const d = document.createElement('div'); d.className = 'fl l' + z;
-  d.style.cssText = `left:${l}%;top:${t}%;width:${w}px;height:${Math.round(w * 1.3)}px`;
+  d.style.cssText = `${pos};width:${w}px;height:${Math.round(w * 1.3)}px`;
   gsap.set(d, { rotationY: ry, rotation: rz, transformPerspective: 0 });
   d.innerHTML = `<div class="fl__in">${artHTML(TILES[ti])}</div>`;
   stage.appendChild(d);
@@ -174,7 +181,7 @@ $('#mrow2').innerHTML = mrow(Math.ceil(PROJ.length / 2)).map(tileA).join('');
 
 /* statement words (keeps <mark> highlighter phrases) */
 const fw = $('#fillwords');
-let fillTw = [], fillDone = false;
+let fillTw = [], fillDone = reduce; // reduced motion: words and highlighter in their final state
 function buildFill() {
   fillDone = fillDone || fillTw.some(t => t.progress() > 0);
   fillTw.forEach(t => { t.scrollTrigger && t.scrollTrigger.kill(); t.kill(); }); fillTw = [];
@@ -186,22 +193,37 @@ function buildFill() {
   ];
 }
 
-/* ---------- Lenis smooth scroll ---------- */
-const lenis = new Lenis({ lerp: 0.085, smoothWheel: true });
+/* ---------- Scroll: Lenis smooth scroll, or native scroll with reduced motion ---------- */
+/* With reduced motion there is no Lenis: `nativeScroll` offers the few methods the rest of the code (and QA scripts) use,
+   on top of the browser's own instant scrolling. It is exposed as window.lenis too (isNative: true). */
+const nativeScroll = {
+  isNative: true,
+  on(ev, fn) { if (ev === 'scroll') addEventListener('scroll', () => fn({ scroll: scrollY }), { passive: true }); },
+  stop() { document.documentElement.classList.add('scroll-lock'); },
+  start() { document.documentElement.classList.remove('scroll-lock'); },
+  scrollTo(t, o) {
+    if (typeof t === 'number') scrollTo({ top: t, behavior: 'auto' });
+    else { t = typeof t === 'string' ? $(t) : t; t && t.scrollIntoView({ behavior: 'auto', block: 'start' }); }
+    o && o.onComplete && o.onComplete();
+  },
+  raf() {}
+};
+const lenis = reduce ? nativeScroll : new Lenis({ lerp: 0.085, smoothWheel: true });
 window.lenis = lenis;
-lenis.on('scroll', ScrollTrigger.update);
-gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+if (!reduce) { lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
 lenis.stop();
 $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   if (a.hasAttribute('data-talk')) return;
   const id = a.getAttribute('href'); if (id.length < 2) return; const t = $(id); if (!t) return;
-  e.preventDefault(); lenis.scrollTo(t, { duration: 1.6, easing: x => 1 - Math.pow(1 - x, 4) });
+  e.preventDefault();
+  if (reduce) t.scrollIntoView({ behavior: 'auto', block: 'start' }); // plain instant jump
+  else lenis.scrollTo(t, { duration: 1.6, easing: x => 1 - Math.pow(1 - x, 4) });
   nl.classList.remove('open');
 }));
 
-/* ---------- Cursor ---------- */
+/* ---------- Cursor (pointer: fine only; no follower with reduced motion) ---------- */
 const cur = $('#cursor');
-if (matchMedia('(pointer: fine)').matches) {
+if (!reduce && matchMedia('(pointer: fine)').matches) {
   const qx = gsap.quickTo(cur, 'x', { duration: .45, ease: 'power3' }), qy = gsap.quickTo(cur, 'y', { duration: .45, ease: 'power3' });
   addEventListener('mousemove', e => { qx(e.clientX); qy(e.clientY); });
   document.addEventListener('mouseover', e => {
@@ -338,95 +360,150 @@ if (reduce) { // no overlay; nav monogram already fully drawn, 200 ms opacity fa
   endState(); monoBuilt(); const tl = gsap.timeline(); heroIn(tl, 0); setTimeout(typewriter, 400);
 } else { monoBuilt(document.fonts.ready).then(() => requestAnimationFrame(intro)); }
 
-/* nav: hide on scroll down, show on scroll up (spec §6) */
-let lastY = 0;
-lenis.on('scroll', ({ scroll }) => {
-  if (document.body.classList.contains('is-intro') || navPill.contains(document.activeElement)) return;
-  const down = scroll > lastY && scroll > 200; lastY = scroll;
-  gsap.to('#nav', { y: down ? -90 : 0, duration: .3, ease: 'power2.out', overwrite: 'auto' });
-});
-
-/* ---------- Hero: idle drift, pointer parallax, scroll-out at three speeds ---------- */
-$$('.fl').forEach(f => {
-  gsap.to(f, { y: gsap.utils.random(-10, 10), rotation: '+=' + gsap.utils.random(-1.5, 1.5), duration: gsap.utils.random(5, 8), yoyo: true, repeat: -1, ease: 'sine.inOut', delay: gsap.utils.random(0, 2) });
-});
-if (!mobile && matchMedia('(pointer: fine)').matches) {
-  const depth = [4, 10, 18];
-  [0, 1, 2].forEach(z => {
-    const els = $$('.fl.l' + z + ' .fl__in'); if (!els.length) return;
-    const qx = gsap.quickTo(els, 'x', { duration: 1.2, ease: 'power3' }), qy = gsap.quickTo(els, 'y', { duration: 1.2, ease: 'power3' });
-    addEventListener('mousemove', e => { qx(-(e.clientX / innerWidth - .5) * 2 * depth[z]); qy(-(e.clientY / innerHeight - .5) * 2 * depth[z]); });
-  });
-}
-ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom top', pin: true, pinSpacing: false });
-[0, 1, 2].forEach(z => $('.fl.l' + z) && gsap.to('.fl.l' + z, { yPercent: -(60 + z * 70), ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } }));
-gsap.to('.hero__center', { yPercent: -40, autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '60% top', scrub: true } });
-
-/* ---------- Statement: word fill + floating tags ---------- */
-/* word fill + highlighter tweens: buildFill() (runs on 'langchange', see end of file) */
-$$('.tag').forEach((t, i) => {
-  gsap.from(t, { scale: 0, rotation: -25, duration: .9, ease: 'back.out(2)', scrollTrigger: { trigger: '.statement', start: `top ${40 - i * 12}%` } });
-  gsap.to(t, { y: -14, duration: 2 + i * .4, yoyo: true, repeat: -1, ease: 'sine.inOut' });
-});
-
-/* ---------- Work mosaic ---------- */
-gsap.fromTo('#mrow1', { x: 0 }, { x: () => -Math.min(600, $('#mrow1').scrollWidth - innerWidth), ease: 'none', scrollTrigger: { trigger: '.work', start: 'top bottom', end: 'bottom top', scrub: .8, invalidateOnRefresh: true } });
-gsap.fromTo('#mrow2', { x: () => -Math.min(600, $('#mrow2').scrollWidth - innerWidth) }, { x: 0, ease: 'none', scrollTrigger: { trigger: '.work', start: 'top bottom', end: 'bottom top', scrub: .8, invalidateOnRefresh: true } });
-gsap.from('.tile', { y: 140, rotation: () => gsap.utils.random(-6, 6), autoAlpha: 0, duration: 1.2, ease: 'expo.out', stagger: { each: .05, from: 'random' }, scrollTrigger: { trigger: '.mosaic', start: 'top 85%' } });
-gsap.from('.work__head > *', { y: 60, autoAlpha: 0, duration: 1, ease: 'expo.out', stagger: .1, scrollTrigger: { trigger: '.work', start: 'top 75%' } });
-
-/* ---------- Generic reveals ---------- */
-const reveal = (sel, trig, opts = {}) => gsap.from(sel, Object.assign({ y: 60, autoAlpha: 0, duration: 1.1, ease: 'expo.out', stagger: .08, scrollTrigger: { trigger: trig, start: 'top 78%' } }, opts));
-reveal('.rag__l > *', '.rag');
-reveal('.rag__r > *', '.rag', { y: 100, rotation: 3 });
-$$('.a-e path').forEach(p => { const l = p.getTotalLength(); gsap.fromTo(p, { strokeDasharray: l, strokeDashoffset: l }, { strokeDashoffset: 0, duration: 1, ease: 'power2.inOut', scrollTrigger: { trigger: '.arch', start: 'top 70%' }, delay: .5 }); });
-gsap.from('.a-n', { scale: .6, autoAlpha: 0, transformOrigin: '50% 50%', duration: .8, ease: 'back.out(2)', stagger: .07, scrollTrigger: { trigger: '.arch', start: 'top 72%' } });
-$$('.sec-head').forEach(h => reveal(h.children, h));
-
-/* ---------- Cases: deck flies in out of a blur ---------- */
-$$('.case').forEach((c, i) => {
-  const tl = gsap.timeline({ scrollTrigger: { trigger: c, start: 'top 78%' } });
-  tl.from(c.querySelector('.deck__f'), { y: 160, rotation: i % 2 ? 10 : -10, scale: .8, filter: 'blur(16px)', autoAlpha: 0, duration: 1.3, ease: 'expo.out' })
-    .from(c.querySelectorAll('.deck__b'), { rotation: 0, scale: .9, autoAlpha: 0, duration: 1, ease: 'expo.out', stagger: .08 }, .25)
-    .from(c.querySelectorAll('.case__txt > *'), { y: 40, autoAlpha: 0, duration: .9, ease: 'expo.out', stagger: .06 }, .15);
-});
-
-/* ---------- Stack (spec §7.6): Applied-AI cards fly in once, staggered; the resting tilt is the CSS `rotate`, so only the transform is animated. Reduced motion: static final state ---------- */
+/* ---------- Scroll-driven and idle animations. None of this runs with reduced motion: the markup/CSS is already the final state ---------- */
 if (!reduce) {
+  /* nav: hide on scroll down, show on scroll up (spec §6) */
+  let lastY = 0;
+  lenis.on('scroll', ({ scroll }) => {
+    if (document.body.classList.contains('is-intro') || navPill.contains(document.activeElement)) return;
+    const down = scroll > lastY && scroll > 200; lastY = scroll;
+    gsap.to('#nav', { y: down ? -90 : 0, duration: .3, ease: 'power2.out', overwrite: 'auto' });
+  });
+
+  /* Hero: idle drift, pointer parallax, scroll-out at three speeds */
+  $$('.fl').forEach(f => {
+    gsap.to(f, { y: gsap.utils.random(-10, 10), rotation: '+=' + gsap.utils.random(-1.5, 1.5), duration: gsap.utils.random(5, 8), yoyo: true, repeat: -1, ease: 'sine.inOut', delay: gsap.utils.random(0, 2) });
+  });
+  if (!mobile && matchMedia('(pointer: fine)').matches) {
+    const depth = [4, 10, 18];
+    [0, 1, 2].forEach(z => {
+      const els = $$('.fl.l' + z + ' .fl__in'); if (!els.length) return;
+      const qx = gsap.quickTo(els, 'x', { duration: 1.2, ease: 'power3' }), qy = gsap.quickTo(els, 'y', { duration: 1.2, ease: 'power3' });
+      addEventListener('mousemove', e => { qx(-(e.clientX / innerWidth - .5) * 2 * depth[z]); qy(-(e.clientY / innerHeight - .5) * 2 * depth[z]); });
+    });
+  }
+  ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom top', pin: true, pinSpacing: false });
+  [0, 1, 2].forEach(z => $('.fl.l' + z) && gsap.to('.fl.l' + z, { yPercent: -(60 + z * 70), ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } }));
+  gsap.to('.hero__center', { yPercent: -40, autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '60% top', scrub: true } });
+
+  /* Statement: floating tags (word fill + highlighter tweens: buildFill(), which runs on 'langchange', see end of file) */
+  $$('.tag').forEach((t, i) => {
+    gsap.from(t, { scale: 0, rotation: -25, duration: .9, ease: 'back.out(2)', scrollTrigger: { trigger: '.statement', start: `top ${40 - i * 12}%` } });
+    gsap.to(t, { y: -14, duration: 2 + i * .4, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+  });
+
+  /* Work mosaic */
+  gsap.fromTo('#mrow1', { x: 0 }, { x: () => -Math.min(600, $('#mrow1').scrollWidth - innerWidth), ease: 'none', scrollTrigger: { trigger: '.work', start: 'top bottom', end: 'bottom top', scrub: .8, invalidateOnRefresh: true } });
+  gsap.fromTo('#mrow2', { x: () => -Math.min(600, $('#mrow2').scrollWidth - innerWidth) }, { x: 0, ease: 'none', scrollTrigger: { trigger: '.work', start: 'top bottom', end: 'bottom top', scrub: .8, invalidateOnRefresh: true } });
+  gsap.from('.tile', { y: 140, rotation: () => gsap.utils.random(-6, 6), autoAlpha: 0, duration: 1.2, ease: 'expo.out', stagger: { each: .05, from: 'random' }, scrollTrigger: { trigger: '.mosaic', start: 'top 85%' } });
+  gsap.from('.work__head > *', { y: 60, autoAlpha: 0, duration: 1, ease: 'expo.out', stagger: .1, scrollTrigger: { trigger: '.work', start: 'top 75%' } });
+
+  /* Generic reveals */
+  const reveal = (sel, trig, opts = {}) => gsap.from(sel, Object.assign({ y: 60, autoAlpha: 0, duration: 1.1, ease: 'expo.out', stagger: .08, scrollTrigger: { trigger: trig, start: 'top 78%' } }, opts));
+  reveal('.rag__l > *', '.rag');
+  reveal('.rag__r > *', '.rag', { y: 100, rotation: 3 });
+  $$('.a-e path').forEach(p => { const l = p.getTotalLength(); gsap.fromTo(p, { strokeDasharray: l, strokeDashoffset: l }, { strokeDashoffset: 0, duration: 1, ease: 'power2.inOut', scrollTrigger: { trigger: '.arch', start: 'top 70%' }, delay: .5 }); });
+  gsap.from('.a-n', { scale: .6, autoAlpha: 0, transformOrigin: '50% 50%', duration: .8, ease: 'back.out(2)', stagger: .07, scrollTrigger: { trigger: '.arch', start: 'top 72%' } });
+  $$('.sec-head').forEach(h => reveal(h.children, h));
+
+  /* Cases: deck flies in out of a blur */
+  $$('.case').forEach((c, i) => {
+    const tl = gsap.timeline({ scrollTrigger: { trigger: c, start: 'top 78%' } });
+    tl.from(c.querySelector('.deck__f'), { y: 160, rotation: i % 2 ? 10 : -10, scale: .8, filter: 'blur(16px)', autoAlpha: 0, duration: 1.3, ease: 'expo.out' })
+      .from(c.querySelectorAll('.deck__b'), { rotation: 0, scale: .9, autoAlpha: 0, duration: 1, ease: 'expo.out', stagger: .08 }, .25)
+      .from(c.querySelectorAll('.case__txt > *'), { y: 40, autoAlpha: 0, duration: .9, ease: 'expo.out', stagger: .06 }, .15);
+  });
+
+  /* Stack (spec §7.6): Applied-AI cards fly in once, staggered; the resting tilt is the CSS `rotate`, so only the transform is animated */
   gsap.from('.aicard', { y: 60, rotation: i => (i % 2 ? -5 : 5), autoAlpha: 0, duration: .7, ease: 'expo.out', stagger: .1, clearProps: 'transform', scrollTrigger: { trigger: '.aicards', start: 'top 82%', once: true } });
   gsap.from('.srow', { y: 30, autoAlpha: 0, duration: .7, ease: 'expo.out', stagger: .06, scrollTrigger: { trigger: '.srows', start: 'top 85%', once: true } });
-}
-reveal('.cert', '.cert', { y: 40 });
+  reveal('.cert', '.cert', { y: 40 });
 
-/* ---------- Services: hanging cards on a wavy thread ---------- */
+  /* About */
+  reveal('.about__txt > *', '.about');
+  gsap.from('.about__photo', { scale: .7, rotation: -8, autoAlpha: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.about', start: 'top 70%' } });
+  gsap.to('.photo', { yPercent: -6, ease: 'none', scrollTrigger: { trigger: '.about', start: 'top bottom', end: 'bottom top', scrub: true } });
+  $$('[data-fill]').forEach(s => gsap.to(s, { backgroundPosition: '0% 0', ease: 'none', scrollTrigger: { trigger: s, start: 'top 88%', end: 'top 45%', scrub: true } }));
+
+  /* Let's talk */
+  reveal('.talk > *', '.talk', { y: 80 });
+}
+
+/* ---------- Services (spec §7.8): cards on a wavy string ----------
+   Three layouts, chosen by CSS media queries and mirrored here with gsap.matchMedia() (which reverts a layout's tweens when it stops matching):
+   - rail   (>= 861px, motion allowed): horizontal track scrubbed by scroll, the string sags between the cards, cards sway.
+   - stack  (<= 860px, motion allowed): cards stacked vertically, the string runs down the middle behind them and draws as you scroll (it never un-draws).
+   - static (reduced motion, any width): stack or grid, string fully drawn, nothing moves.
+   The path has pathLength="1", so "how much is drawn" is just stroke-dashoffset 1 -> 0 and survives any rebuild of the geometry. */
 const track = $('#track'), tsvg = $('#threadSvg'), tpath = $('#threadPath');
+const RAIL = '(min-width: 861px) and (prefers-reduced-motion: no-preference)', STACK = '(max-width: 860px) and (prefers-reduced-motion: no-preference)';
+const railMQ = matchMedia(RAIL);
+let threadDrawn = reduce ? 1 : 0; // 0..1, kept across layout switches
 track.prepend(tsvg);
 function buildThread() {
   const cs = $$('.scard', track).map(c => ({ x: c.offsetLeft, y: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight }));
-  const W = track.scrollWidth, H = track.offsetHeight;
+  const rail = railMQ.matches, W = rail ? track.scrollWidth : track.offsetWidth, H = track.offsetHeight;
   tsvg.setAttribute('viewBox', `0 0 ${W} ${H}`); tsvg.style.width = W + 'px'; tsvg.style.height = H + 'px';
-  let d = `M-200 ${cs[0].y + 60} C -60 ${cs[0].y + 150}, ${cs[0].x - 40} ${cs[0].y + 120}, ${cs[0].x} ${cs[0].y + 40}`;
-  for (let i = 0; i < cs.length - 1; i++) {
-    const a = cs[i], b = cs[i + 1], ax = a.x + a.w, ay = a.y + 40, bx = b.x, by = b.y + 40, sag = 110;
-    d += ` M${ax} ${ay} C ${ax + 40} ${ay + sag}, ${bx - 40} ${by + sag}, ${bx} ${by}`;
+  let d;
+  if (rail) {
+    d = `M-200 ${cs[0].y + 60} C -60 ${cs[0].y + 150}, ${cs[0].x - 40} ${cs[0].y + 120}, ${cs[0].x} ${cs[0].y + 40}`;
+    for (let i = 0; i < cs.length - 1; i++) {
+      const a = cs[i], b = cs[i + 1], ax = a.x + a.w, ay = a.y + 40, bx = b.x, by = b.y + 40, sag = 110;
+      d += ` M${ax} ${ay} C ${ax + 40} ${ay + sag}, ${bx - 40} ${by + sag}, ${bx} ${by}`;
+    }
+    const z = cs[cs.length - 1]; d += ` M${z.x + z.w} ${z.y + 40} C ${z.x + z.w + 60} ${z.y + 160}, ${W + 40} ${z.y + 40}, ${W + 300} ${z.y + 100}`;
+  } else {
+    /* one continuous line through the cards (they cover it): a slack S between consecutive cards, alternating sides.
+       Stacked cards: down the middle of the track. Cards side by side (static grid): a sag from edge to edge. */
+    const m = W / 2, ins = 14, a0 = cs[0], z = cs[cs.length - 1];
+    const stacked = cs.every(c => c.x < m && c.x + c.w > m);
+    d = stacked ? `M${m - 26} ${a0.y - 58} C ${m - 30} ${a0.y - 30}, ${m + 22} ${a0.y - 26}, ${m} ${a0.y + ins}` : `M${a0.x + a0.w / 2} ${a0.y + a0.h / 2}`;
+    for (let i = 0; i < cs.length - 1; i++) {
+      const a = cs[i], b = cs[i + 1], s = i % 2 ? -1 : 1;
+      if (stacked) {
+        const y1 = a.y + a.h - ins, y2 = b.y + ins, g = y2 - y1;
+        d += ` L${m} ${y1} C ${m + s * 64} ${y1 + g * .42}, ${m - s * 64} ${y2 - g * .42}, ${m} ${y2}`;
+      } else if (Math.abs(a.y - b.y) < a.h / 2) { // same row
+        const x1 = a.x + a.w - ins, y1 = a.y + 46, x2 = b.x + ins, y2 = b.y + 46, g = x2 - x1;
+        d += ` L${x1} ${y1} C ${x1 + g * .35} ${y1 + 70}, ${x2 - g * .35} ${y2 + 70}, ${x2} ${y2}`;
+      } else { // wraps to the next row
+        const x1 = a.x + a.w / 2, y1 = a.y + a.h - ins, x2 = b.x + b.w / 2, y2 = b.y + ins, g = y2 - y1;
+        d += ` L${x1} ${y1} C ${x1} ${y1 + g * .9}, ${x2} ${y2 - g * .9}, ${x2} ${y2}`;
+      }
+    }
+    d += stacked ? ` L${m} ${z.y + z.h - ins} C ${m - 26} ${z.y + z.h + 22}, ${m + 30} ${z.y + z.h + 30}, ${m + 22} ${z.y + z.h + 62}` : ` L${z.x + z.w / 2} ${z.y + z.h / 2}`;
   }
-  const z = cs[cs.length - 1]; d += ` M${z.x + z.w} ${z.y + 40} C ${z.x + z.w + 60} ${z.y + 160}, ${W + 40} ${z.y + 40}, ${W + 300} ${z.y + 100}`;
   tpath.setAttribute('d', d);
 }
-buildThread();
-const threadTw = gsap.fromTo(tpath, { strokeDasharray: () => tpath.getTotalLength(), strokeDashoffset: () => tpath.getTotalLength() }, { strokeDashoffset: 0, duration: 2, ease: 'power2.inOut', scrollTrigger: { trigger: '.services', start: 'top 60%' } });
-gsap.from('.scard', { y: -260, rotation: () => gsap.utils.random(-20, 20), autoAlpha: 0, duration: 1.4, ease: 'elastic.out(1,.6)', stagger: .12, scrollTrigger: { trigger: '.services', start: 'top 55%' } });
-$$('.scard').forEach((c, i) => gsap.to(c, { rotation: i % 2 ? 2.2 : -2.2, duration: 2.4 + i * .3, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
-gsap.fromTo(track, { x: () => mobile ? 0 : 140 }, { x: () => -(track.scrollWidth - innerWidth) - (mobile ? 20 : 140), ease: 'none', scrollTrigger: { trigger: '.services', start: 'top 70%', end: 'bottom 20%', scrub: .8, invalidateOnRefresh: true } });
-
-/* ---------- About ---------- */
-reveal('.about__txt > *', '.about');
-gsap.from('.about__photo', { scale: .7, rotation: -8, autoAlpha: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.about', start: 'top 70%' } });
-gsap.to('.photo', { yPercent: -6, ease: 'none', scrollTrigger: { trigger: '.about', start: 'top bottom', end: 'bottom top', scrub: true } });
-$$('[data-fill]').forEach(s => gsap.to(s, { backgroundPosition: '0% 0', ease: 'none', scrollTrigger: { trigger: s, start: 'top 88%', end: 'top 45%', scrub: true } }));
+const threadSet = () => gsap.set(tpath, { strokeDashoffset: 1 - threadDrawn });
+const mm = gsap.matchMedia();
+mm.add(RAIL, () => {
+  buildThread(); threadSet();
+  if (threadDrawn < 1) gsap.to(tpath, { strokeDashoffset: 0, duration: 2, ease: 'power2.inOut', scrollTrigger: { trigger: '.services', start: 'top 60%', once: true }, onComplete: () => { threadDrawn = 1; } });
+  gsap.from('.scard', { y: -260, rotation: () => gsap.utils.random(-20, 20), autoAlpha: 0, duration: 1.4, ease: 'elastic.out(1,.6)', stagger: .12, scrollTrigger: { trigger: '.services', start: 'top 55%' } });
+  $$('.scard').forEach((c, i) => gsap.to(c, { rotation: i % 2 ? 2.2 : -2.2, duration: 2.4 + i * .3, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
+  gsap.fromTo(track, { x: 140 }, { x: () => -(track.scrollWidth - innerWidth) - 140, ease: 'none', scrollTrigger: { trigger: '.services', start: 'top 70%', end: 'bottom 20%', scrub: .8, invalidateOnRefresh: true } });
+});
+mm.add(STACK, () => {
+  buildThread(); threadSet();
+  if (threadDrawn < 1) ScrollTrigger.create({ // the string follows the scroll downwards only
+    trigger: '#thread', start: 'top 80%', end: 'bottom 62%',
+    onUpdate(self) {
+      if (self.progress <= threadDrawn) return;
+      threadDrawn = self.progress >= .995 ? 1 : self.progress;
+      gsap.to(tpath, { strokeDashoffset: 1 - threadDrawn, duration: .5, ease: 'power2.out', overwrite: true });
+      if (threadDrawn === 1) self.kill();
+    }
+  });
+  $$('.scard').forEach((c, i) => gsap.from(c, { y: 70, rotation: i % 2 ? 6 : -6, autoAlpha: 0, duration: .9, ease: 'expo.out', clearProps: 'transform', scrollTrigger: { trigger: c, start: 'top 90%', once: true } }));
+});
+if (reduce) buildThread();
+/* the geometry depends on the viewport and on the copy: rebuild on resize / orientation change (and on 'langchange' and font load, below) */
+let threadRaf = 0;
+const rebuildThread = () => { cancelAnimationFrame(threadRaf); threadRaf = requestAnimationFrame(buildThread); };
+addEventListener('resize', rebuildThread); addEventListener('orientationchange', rebuildThread);
 
 /* ---------- Let's talk → circle reveal contact ---------- */
-reveal('.talk > *', '.talk', { y: 80 });
 const contact = $('#contact');
 function openContact(e) {
   e && e.preventDefault();
@@ -451,15 +528,11 @@ addEventListener('langchange', e => {
   if (reduce) { const [a, b] = phrases()[0]; $('#twA').textContent = a; $('#twB').textContent = b; }
   else if (!initial && twStarted) typewriter();
   buildFill();
-  buildThread();
-  if (threadTw.progress() < 1) {
-    threadTw.invalidate();
-    if (!threadTw.progress()) { const l = tpath.getTotalLength(); gsap.set(tpath, { strokeDasharray: l, strokeDashoffset: l }); }
-  } else gsap.set(tpath, { strokeDasharray: 'none', strokeDashoffset: 0 });
+  buildThread(); // how much of the string is drawn is a 0..1 dashoffset (pathLength="1"), so nothing else to fix here
   ScrollTrigger.refresh();
 });
 I18N.apply(I18N.initial(), { initial: true });
 
 addEventListener('load', () => { buildThread(); ScrollTrigger.refresh(); });
-document.fonts.ready.then(() => ScrollTrigger.refresh());
+document.fonts.ready.then(() => { buildThread(); ScrollTrigger.refresh(); });
 })();
