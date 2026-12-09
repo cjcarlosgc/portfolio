@@ -188,8 +188,8 @@
   </div>
 </footer>
 
-<!-- CONTACT overlay (circle reveal) -->
-<div class="contact" id="contact" role="dialog" aria-modal="true" aria-labelledby="h-contact" hidden>
+<!-- CONTACT dialog (spec §7.9): circle reveal on click or scrubbed by scroll through #talk; app.js handles focus, inert and Esc. data-lenis-prevent: it scrolls natively -->
+<div class="contact" id="contact" role="dialog" aria-modal="true" aria-labelledby="h-contact" data-lenis-prevent hidden>
   <button class="contact__x" id="contactX" aria-label="Close">✕</button>
   <span class="contact__j">J</span>
   <div class="contact__grid">

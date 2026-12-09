@@ -214,11 +214,15 @@ if (!reduce) { lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => le
 lenis.stop();
 $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   if (a.hasAttribute('data-talk')) return;
-  const id = a.getAttribute('href'); if (id.length < 2) return; const t = $(id); if (!t) return;
+  const id = a.getAttribute('href');
+  if (id.length < 2) { if (a.getAttribute('aria-disabled') === 'true') e.preventDefault(); return; } // "coming soon" placeholders go nowhere
+  const t = $(id); if (!t) return;
   e.preventDefault();
   if (reduce) t.scrollIntoView({ behavior: 'auto', block: 'start' }); // plain instant jump
   else lenis.scrollTo(t, { duration: 1.6, easing: x => 1 - Math.pow(1 - x, 4) });
-  nl.classList.remove('open');
+  if (nl.contains(a) && menuOpen()) { // menu link: close the menu and carry focus to the section, so it is not lost with the hidden link
+    setMenu(false); t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true });
+  }
 }));
 
 /* ---------- Cursor (pointer: fine only; no follower with reduced motion) ---------- */
@@ -233,8 +237,17 @@ if (!reduce && matchMedia('(pointer: fine)').matches) {
 }
 
 /* ---------- Mobile menu ---------- */
+/* Dropdown card under the nav pill (<= 860px). While it is open Tab cycles burger -> links -> burger and Esc closes it and
+   returns focus to the burger (keydown handler: see "Keyboard" near the end); a tap outside or on a link closes it too. */
 const nl = $('#navlinks'), burger = $('#burger');
-burger.addEventListener('click', () => { const o = nl.classList.toggle('open'); burger.setAttribute('aria-expanded', o); });
+const menuOpen = () => nl.classList.contains('open');
+function setMenu(open, refocus) {
+  nl.classList.toggle('open', open); burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (!open && refocus) burger.focus();
+}
+burger.addEventListener('click', () => setMenu(!menuOpen()));
+document.addEventListener('pointerdown', e => { if (menuOpen() && !nl.contains(e.target) && !burger.contains(e.target)) setMenu(false); });
+matchMedia('(min-width: 861px)').addEventListener('change', () => setMenu(false)); // the burger does not exist on desktop
 
 /* ---------- Typewriter (rotating phrases; spec §5 timing) ---------- */
 const PHRASES = {
@@ -365,10 +378,11 @@ if (!reduce) {
   /* nav: hide on scroll down, show on scroll up (spec §6) */
   let lastY = 0;
   lenis.on('scroll', ({ scroll }) => {
-    if (document.body.classList.contains('is-intro') || navPill.contains(document.activeElement)) return;
+    if (document.body.classList.contains('is-intro') || navPill.contains(document.activeElement) || menuOpen()) return;
     const down = scroll > lastY && scroll > 200; lastY = scroll;
     gsap.to('#nav', { y: down ? -90 : 0, duration: .3, ease: 'power2.out', overwrite: 'auto' });
   });
+  navPill.addEventListener('focusin', () => gsap.to('#nav', { y: 0, duration: .3, ease: 'power2.out', overwrite: 'auto' })); // always visible while focus is inside it
 
   /* Hero: idle drift, pointer parallax, scroll-out at three speeds */
   $$('.fl').forEach(f => {
@@ -503,24 +517,112 @@ let threadRaf = 0;
 const rebuildThread = () => { cancelAnimationFrame(threadRaf); threadRaf = requestAnimationFrame(buildThread); };
 addEventListener('resize', rebuildThread); addEventListener('orientationchange', rebuildThread);
 
-/* ---------- Let's talk → circle reveal contact ---------- */
-const contact = $('#contact');
-function openContact(e) {
-  e && e.preventDefault();
-  const b = $('#talkBtn').getBoundingClientRect(); const src = e && e.currentTarget ? e.currentTarget.getBoundingClientRect() : b;
-  const cx = src.left + src.width / 2, cy = src.top + src.height / 2;
-  contact.hidden = false; lenis.stop();
-  gsap.fromTo(contact, { clipPath: `circle(0px at ${cx}px ${cy}px)` }, { clipPath: `circle(150% at ${cx}px ${cy}px)`, duration: 1.2, ease: 'expo.inOut' });
-  gsap.from('.contact__grid > * > *', { y: 50, autoAlpha: 0, duration: .9, ease: 'expo.out', stagger: .05, delay: .55 });
-  contact.dataset.cx = cx; contact.dataset.cy = cy;
+/* ---------- Let's talk → Contact dialog (spec §7.9) ----------
+   #contact is a fixed full-screen dialog revealed by a clip-path circle. Two ways in, one state machine (cState: closed | open | closing):
+   - click on any [data-talk]: the circle grows from the clicked element (0.9 s power3.inOut), then the content fades up.
+   - scroll: while `.talk` travels from "top 80%" to "top top" the same circle is scrubbed out of the giant pill (radius 0 -> 150vmax,
+     eased so the pill is readable before it is covered). While it is only partly revealed the dialog is `inert` and its content is
+     hidden ("peek"): it is a picture of the circle, not a dialog yet. When the scrub reaches 1 it becomes the very same modal
+     dialog as the click one (focus moves in, page inert, scroll locked).
+   Leaving: X or Esc (both modes). After closing a scroll-opened dialog the scrub stays switched off ("dismissed") until the user
+   scrolls back above the section, so the footer below is reachable and the dialog never re-opens under the user's feet.
+   The scrub also stays off when the page loads already past the section and when keyboard focus has moved into the footer.
+   While the dialog is open the scrub is ignored, so the two modes never fight. Closing always unlocks scroll and returns focus
+   to the opener (the giant pill for scroll-opened). Reduced motion: no circle, no scrub; click shows/hides it instantly. */
+const contact = $('#contact'), talkBtn = $('#talkBtn'), contactX = $('#contactX');
+const pageParts = [$('.skip'), $('#nav'), $('#main'), $('.footer')]; // everything that is not the dialog
+const cInner = $$('.contact__grid > * > *');
+let cState = 'closed', cMode = null, cOpener = null, cOrigin = [0, 0], cTw = null, sp = 0, dismissed = null;
+const fullR = () => 1.5 * Math.max(innerWidth, innerHeight); // 150vmax in px
+const centerOf = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+const circle = (r, [x, y]) => `circle(${Math.round(r)}px at ${Math.round(x)}px ${Math.round(y)}px)`; // whole px on purpose: GSAP mis-tweens strings like "0.0px"
+const scrubEase = gsap.parseEase('power3.in');
+const scrubR = () => fullR() * scrubEase(sp);
+const peeking = () => cState === 'closed' && !dismissed && sp > 0 && sp < 1;
+const setPageInert = on => pageParts.forEach(el => el && el.toggleAttribute('inert', on));
+
+function renderScrub() { // partly revealed circle while scrolling through .talk (only when no dialog is open)
+  if (cState !== 'closed') return;
+  if (!peeking()) { contact.hidden = true; contact.classList.remove('contact--peek'); return; }
+  contact.hidden = false; contact.setAttribute('inert', ''); contact.classList.add('contact--peek');
+  contact.style.clipPath = circle(scrubR(), centerOf(talkBtn));
+}
+let stRefreshing = false; // true while ScrollTrigger re-measures (load, fonts, language change, resize)
+function onScrub(p) {
+  sp = p;
+  if (p <= 0) dismissed = false;                                         // above the section: armed (again)
+  else if (p >= 1 && (dismissed === null || stRefreshing)) dismissed = true; // only real scrolling opens the dialog: not a page that loads already
+  else if (dismissed === null) dismissed = false;                        //   past the section, nor a layout change that moves the section
+  if (cState !== 'closed') return;
+  if (p >= 1 && !dismissed) {
+    if ($('.footer').contains(document.activeElement)) dismissed = true; // keyboard user tabbing through the footer: do not steal focus
+    else return openContact(null, 'scroll');
+  }
+  renderScrub();
+}
+function openContact(e, how) {
+  if (e && e.preventDefault) e.preventDefault();
+  if (cState === 'open') return;
+  const scroll = how === 'scroll', wasPeek = peeking();
+  if (cTw) { cTw.kill(); cTw = null; }
+  setMenu(false);
+  const src = !scroll && e && e.currentTarget instanceof Element ? e.currentTarget : null;
+  const active = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+  cMode = scroll ? 'scroll' : 'click';
+  cOpener = scroll ? talkBtn : src || active || talkBtn;
+  const [ox, oy] = centerOf(src || talkBtn);
+  cOrigin = [Math.min(Math.max(ox, 0), innerWidth), Math.min(Math.max(oy, 0), innerHeight)]; // keep the origin on screen (e.g. openContact() called while the pill is far away)
+  cState = 'open';
+  contact.hidden = false; contact.removeAttribute('inert'); contact.classList.remove('contact--peek'); contact.scrollTop = 0;
+  lenis.stop(); setPageInert(true);
+  if (!reduce) {
+    const settle = () => { cTw = null; contact.style.clipPath = `circle(150vmax at ${Math.round(cOrigin[0])}px ${Math.round(cOrigin[1])}px)`; };
+    if (scroll) settle(); // the scrub already drew the circle
+    else cTw = gsap.fromTo(contact, { clipPath: circle(wasPeek && cOpener === talkBtn ? scrubR() : 0, cOrigin) }, { clipPath: circle(fullR(), cOrigin), duration: .9, ease: 'power3.inOut', onComplete: settle });
+    gsap.killTweensOf(cInner);
+    gsap.fromTo(cInner, { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .7, ease: 'power3.out', stagger: .08, delay: scroll ? 0 : .45 });
+  }
+  contactX.focus({ preventScroll: true });
 }
 function closeContact() {
-  gsap.to(contact, { clipPath: `circle(0px at ${contact.dataset.cx}px ${contact.dataset.cy}px)`, duration: .9, ease: 'expo.inOut', onComplete: () => { contact.hidden = true; lenis.start(); } });
+  if (cState !== 'open') return;
+  cState = 'closing';
+  const opener = cOpener; cOpener = null;
+  setPageInert(false); contact.setAttribute('inert', '');
+  if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+  const done = () => { cTw = null; cState = 'closed'; cMode = null; contact.hidden = true; lenis.start(); renderScrub(); };
+  if (reduce) return done();
+  if (cMode === 'scroll') dismissed = true;
+  const back = !dismissed && sp > 0 && sp < 1; // click-opened half-way through the scroll range: shrink back to the scrubbed circle, not to nothing
+  cTw = gsap.fromTo(contact, { clipPath: circle(fullR(), cOrigin) }, { clipPath: circle(back ? scrubR() : 0, cMode === 'scroll' || back ? centerOf(talkBtn) : cOrigin), duration: .7, ease: 'power3.inOut', onComplete: done });
 }
 window.openContact = openContact; window.closeContact = closeContact;
 $$('[data-talk]').forEach(b => b.addEventListener('click', openContact));
-$('#contactX').addEventListener('click', closeContact);
-addEventListener('keydown', e => { if (e.key === 'Escape' && !contact.hidden) closeContact(); });
+contactX.addEventListener('click', closeContact);
+if (!reduce) {
+  ScrollTrigger.addEventListener('refreshInit', () => { stRefreshing = true; });
+  ScrollTrigger.addEventListener('refresh', () => { stRefreshing = false; });
+  ScrollTrigger.create({ trigger: '.talk', start: 'top 80%', end: 'top top', onUpdate: self => onScrub(self.progress), onRefresh: self => { const was = stRefreshing; stRefreshing = true; onScrub(self.progress); stRefreshing = was; } });
+}
+
+/* ---------- Keyboard: Esc + focus traps (contact dialog, mobile menu) ---------- */
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+const focusables = root => $$(FOCUSABLE, root).filter(el => el.getClientRects().length);
+function cycleFocus(e, els) { // Tab / Shift+Tab walk through `els` only, wrapping around
+  if (!els.length) return;
+  e.preventDefault();
+  const i = els.indexOf(document.activeElement), n = els.length;
+  els[i < 0 ? (e.shiftKey ? n - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + n) % n].focus();
+}
+addEventListener('keydown', e => {
+  if (cState === 'open') {
+    if (e.key === 'Escape') { e.preventDefault(); closeContact(); }
+    else if (e.key === 'Tab') cycleFocus(e, focusables(contact));
+  } else if (menuOpen()) {
+    if (e.key === 'Escape') { e.preventDefault(); setMenu(false, true); }
+    else if (e.key === 'Tab') cycleFocus(e, [burger, ...focusables(nl)]);
+  }
+});
 
 /* ---------- i18n: re-measure what depends on the copy, then apply the detected language ---------- */
 addEventListener('langchange', e => {

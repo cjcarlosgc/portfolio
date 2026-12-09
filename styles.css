@@ -73,8 +73,11 @@ body:not(.is-intro) .mono-j{display:none}
 .nav__menu{display:none;background:var(--cream);color:var(--ink);border:0;border-radius:999px;padding:7px 14px;font:700 .7rem var(--type);letter-spacing:.1em}
 @media(max-width:860px){
   .nav__links{display:none}.nav__menu{display:inline-block}.nav__pill{gap:12px}
-  .nav__links.open{display:flex;flex-direction:column;position:fixed;top:70px;left:16px;right:16px;background:var(--ink);border-radius:24px;padding:20px 24px;gap:14px}
-  .nav__links.open a{font-size:.9rem}
+  /* dropdown card under the pill. The pill must not clip it (its backdrop-filter makes it the containing block, so the card is positioned against the pill) */
+  .nav__pill{position:relative;overflow:visible}
+  .nav__links.open{display:flex;flex-direction:column;position:absolute;top:calc(100% + 10px);left:0;right:0;background:var(--plum);border-radius:24px;padding:10px 12px;gap:0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .nav__links.open a{font-size:.9rem;opacity:1;padding:13px 12px;border-radius:14px}
+  .nav__links.open a:focus-visible{outline:2px solid var(--pink);outline-offset:-2px}
 }
 
 /* ---------- HERO ---------- */
@@ -268,7 +271,8 @@ body:not(.is-intro) .mono-j{display:none}
 .filllist span{font:800 clamp(2.6rem,1.4rem + 5vw,6rem)/1.1 var(--sans);letter-spacing:-.02em;color:transparent;background:linear-gradient(90deg,var(--ink) 50%,rgba(33,28,30,.14) 50%) 100% 0/200% 100% no-repeat;-webkit-background-clip:text;background-clip:text}
 
 /* ---------- TALK ---------- */
-.talk{position:relative;z-index:5;background:var(--pink);padding:130px 24px;text-align:center}
+/* min-height 100svh: the section's top can reach the top of the viewport, where the scroll-scrubbed contact circle completes (app.js) */
+.talk{position:relative;z-index:5;background:var(--pink);padding:130px 24px;text-align:center;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .talk__q{font:700 .8rem var(--type);letter-spacing:.16em;text-transform:uppercase;margin-bottom:22px}
 .talk__btn{border:0;background:var(--ink);border-radius:999px;padding:22px 64px;cursor:pointer;position:relative;overflow:hidden;transition:scale .5s var(--out)}
 .talk__btn::before{content:"";position:absolute;inset:0;background:var(--cream);border-radius:999px;transform:scaleX(0);transform-origin:left;transition:transform .7s var(--ease)}
@@ -277,11 +281,15 @@ body:not(.is-intro) .mono-j{display:none}
 .talk__fill{position:relative;font:800 clamp(2.6rem,1.4rem + 5vw,5.6rem)/1 var(--sans);letter-spacing:-.02em;color:transparent;background:linear-gradient(90deg,var(--ink) 50%,var(--cream) 50%) 100% 0/200% 100% no-repeat;-webkit-background-clip:text;background-clip:text;transition:background-position .7s var(--ease)}
 .talk__btn:hover .talk__fill,.talk__btn.hot .talk__fill{background-position:0 0}
 .talk__sub{margin:24px auto 0;color:#5b4148}
+.talk :focus-visible{outline-color:var(--ink)} /* charcoal ring on the pink section */
 
 /* ---------- CONTACT OVERLAY ---------- */
 .contact{position:fixed;inset:0;z-index:450;background:var(--plum);color:var(--cream);clip-path:circle(0 at 50% 50%);overflow:auto;display:flex;align-items:safe center}
 .contact[hidden]{display:none}
-.contact__x{position:absolute;top:22px;right:24px;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--cream);background:none;color:var(--cream);cursor:pointer;font-size:1rem}
+.contact--peek>*{visibility:hidden} /* partly revealed by scroll: only the plum circle shows, not the content */
+.contact :focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+main section[tabindex="-1"]:focus{outline:none} /* sections focused by script after a menu link */
+.contact__x{position:absolute;top:20px;right:22px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--cream);background:none;color:var(--cream);cursor:pointer;font-size:1rem}
 .contact__j{position:absolute;left:28px;top:20px;font:italic 700 2rem var(--type);color:var(--pink)}
 .contact__grid{display:grid;gap:56px;max-width:1100px;margin:0 auto;padding:100px 32px 60px;width:100%}
 @media(min-width:900px){.contact__grid{grid-template-columns:1fr 1fr;align-items:center}}
@@ -415,6 +423,7 @@ body:not(.is-intro) .mono-j{display:none}
 html.intro-lock,html.intro-lock body,html.scroll-lock,html.scroll-lock body{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   #intro,.cursor{display:none}
+  .contact{clip-path:none}
   .fillwords mark{background-size:100% 60%}
   .filllist span{background-position:0 0}
   .thread__svg path{stroke-dashoffset:0}
