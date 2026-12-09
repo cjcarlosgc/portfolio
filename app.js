@@ -183,7 +183,17 @@ $('#badges').innerHTML = BADGES.map(([h, p, f, dk]) => `<div class="badge ${dk ?
 
 /* statement words (keeps <mark> highlighter phrases) */
 const fw = $('#fillwords');
-fw.innerHTML = fw.innerHTML.replace(/<mark>(.*?)<\/mark>|([^<\s]+)/g, (m, mk, w) => mk ? `<mark>${mk.split(' ').map(x => `<span class="w">${x}</span>`).join(' ')}</mark>` : `<span class="w">${w}</span>`);
+let fillTw = [], fillDone = false;
+function buildFill() {
+  fillDone = fillDone || fillTw.some(t => t.progress() > 0);
+  fillTw.forEach(t => { t.scrollTrigger && t.scrollTrigger.kill(); t.kill(); }); fillTw = [];
+  fw.innerHTML = fw.innerHTML.replace(/<mark>(.*?)<\/mark>|([^<\s]+)/g, (m, mk, w) => mk ? `<mark>${mk.split(' ').map(x => `<span class="w">${x}</span>`).join(' ')}</mark>` : `<span class="w">${w}</span>`);
+  if (fillDone) { gsap.set('.fillwords .w', { opacity: 1 }); gsap.set('.fillwords mark', { backgroundSize: '100% 60%' }); return; }
+  fillTw = [
+    gsap.to('.fillwords .w', { opacity: 1, duration: .05, stagger: .07, ease: 'none', scrollTrigger: { trigger: '.statement', start: 'top 45%' } }),
+    gsap.to('.fillwords mark', { backgroundSize: '100% 60%', duration: .6, ease: 'expo.out', stagger: .15, delay: 1.1, scrollTrigger: { trigger: '.statement', start: 'top 45%' } })
+  ];
+}
 
 /* ---------- Lenis smooth scroll ---------- */
 const lenis = new Lenis({ lerp: 0.085, smoothWheel: true });
@@ -214,16 +224,22 @@ const nl = $('#navlinks'), burger = $('#burger');
 burger.addEventListener('click', () => { const o = nl.classList.toggle('open'); burger.setAttribute('aria-expanded', o); });
 
 /* ---------- Typewriter (rotating phrases; spec §5 timing) ---------- */
-const PHRASES = [['FULL STACK ENGINEER', '& applied AI.'], ['JAVA. NODE. REACT.', 'and RAG.'], ['REMOTE, FROM LIMA,', 'to your team.']];
+const PHRASES = {
+  en: [['FULL STACK ENGINEER', '& applied AI.'], ['JAVA. NODE. REACT.', 'and RAG.'], ['REMOTE, FROM LIMA,', 'to your team.']],
+  es: [['FULL STACK ENGINEER', 'e IA aplicada.'], ['JAVA. NODE. REACT.', 'y RAG.'], ['REMOTO, DESDE LIMA,', 'para tu equipo.']]
+};
+const phrases = () => PHRASES[window.I18N ? I18N.lang() : 'en'] || PHRASES.en;
+let twTok = 0, twStarted = false;
 function typewriter() {
   const A = $('#twA'), B = $('#twB'); let p = 0;
+  const my = ++twTok; twStarted = true; A.textContent = ''; B.textContent = '';
   const wait = ms => new Promise(r => setTimeout(r, ms));
   (async function loop() {
-    for (;;) {
-      const [a, b] = PHRASES[p % PHRASES.length], full = a + ' ' + b;
-      for (let i = 1; i <= full.length; i++) { A.textContent = full.slice(0, Math.min(i, a.length)); B.textContent = i > a.length + 1 ? full.slice(a.length + 1, i) : ''; await wait(55); }
-      await wait(1600);
-      for (let i = full.length; i >= 0; i--) { A.textContent = full.slice(0, Math.min(i, a.length)); B.textContent = i > a.length + 1 ? full.slice(a.length + 1, i) : ''; await wait(28); }
+    while (my === twTok) {
+      const L = phrases(), [a, b] = L[p % L.length], full = a + ' ' + b;
+      for (let i = 1; i <= full.length; i++) { A.textContent = full.slice(0, Math.min(i, a.length)); B.textContent = i > a.length + 1 ? full.slice(a.length + 1, i) : ''; await wait(55); if (my !== twTok) return; }
+      await wait(1600); if (my !== twTok) return;
+      for (let i = full.length; i >= 0; i--) { A.textContent = full.slice(0, Math.min(i, a.length)); B.textContent = i > a.length + 1 ? full.slice(a.length + 1, i) : ''; await wait(28); if (my !== twTok) return; }
       await wait(300); p++;
     }
   })();
@@ -274,7 +290,7 @@ function intro() {
 }
 document.documentElement.classList.add('intro-lock');
 if (reduce) {
-  endState(); $$('.fl__in').forEach(e => e.style.opacity = 1); $('#twA').textContent = PHRASES[0][0]; $('#twB').textContent = PHRASES[0][1];
+  endState(); $$('.fl__in').forEach(e => e.style.opacity = 1); $('#twA').textContent = PHRASES.en[0][0]; $('#twB').textContent = PHRASES.en[0][1];
 } else if (sessionStorage.getItem('introSeen')) {
   endState(); const tl = gsap.timeline(); heroIn(tl, 0); setTimeout(typewriter, 400);
 } else { document.fonts.ready.then(() => requestAnimationFrame(intro)); }
@@ -304,8 +320,7 @@ ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom top', pi
 gsap.to('.hero__center', { yPercent: -40, autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '60% top', scrub: true } });
 
 /* ---------- Statement: word fill + floating tags ---------- */
-gsap.to('.fillwords .w', { opacity: 1, duration: .05, stagger: .07, ease: 'none', scrollTrigger: { trigger: '.statement', start: 'top 45%' } });
-gsap.to('.fillwords mark', { backgroundSize: '100% 60%', duration: .6, ease: 'expo.out', stagger: .15, delay: 1.1, scrollTrigger: { trigger: '.statement', start: 'top 45%' } });
+/* word fill + highlighter tweens: buildFill() (runs on 'langchange', see end of file) */
 $$('.tag').forEach((t, i) => {
   gsap.from(t, { scale: 0, rotation: -25, duration: .9, ease: 'back.out(2)', scrollTrigger: { trigger: '.statement', start: `top ${40 - i * 12}%` } });
   gsap.to(t, { y: -14, duration: 2 + i * .4, yoyo: true, repeat: -1, ease: 'sine.inOut' });
@@ -354,8 +369,7 @@ function buildThread() {
   tpath.setAttribute('d', d);
 }
 buildThread();
-const tl0 = tpath.getTotalLength();
-gsap.fromTo(tpath, { strokeDasharray: tl0, strokeDashoffset: tl0 }, { strokeDashoffset: 0, duration: 2, ease: 'power2.inOut', scrollTrigger: { trigger: '.services', start: 'top 60%' } });
+const threadTw = gsap.fromTo(tpath, { strokeDasharray: () => tpath.getTotalLength(), strokeDashoffset: () => tpath.getTotalLength() }, { strokeDashoffset: 0, duration: 2, ease: 'power2.inOut', scrollTrigger: { trigger: '.services', start: 'top 60%' } });
 gsap.from('.scard', { y: -260, rotation: () => gsap.utils.random(-20, 20), autoAlpha: 0, duration: 1.4, ease: 'elastic.out(1,.6)', stagger: .12, scrollTrigger: { trigger: '.services', start: 'top 55%' } });
 $$('.scard').forEach((c, i) => gsap.to(c, { rotation: i % 2 ? 2.2 : -2.2, duration: 2.4 + i * .3, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
 gsap.fromTo(track, { x: () => mobile ? 0 : 140 }, { x: () => -(track.scrollWidth - innerWidth) - (mobile ? 20 : 140), ease: 'none', scrollTrigger: { trigger: '.services', start: 'top 70%', end: 'bottom 20%', scrub: .8, invalidateOnRefresh: true } });
@@ -385,6 +399,21 @@ window.openContact = openContact; window.closeContact = closeContact;
 $$('[data-talk]').forEach(b => b.addEventListener('click', openContact));
 $('#contactX').addEventListener('click', closeContact);
 addEventListener('keydown', e => { if (e.key === 'Escape' && !contact.hidden) closeContact(); });
+
+/* ---------- i18n: re-measure what depends on the copy, then apply the detected language ---------- */
+addEventListener('langchange', e => {
+  const initial = e.detail && e.detail.initial;
+  if (reduce) { const [a, b] = phrases()[0]; $('#twA').textContent = a; $('#twB').textContent = b; }
+  else if (!initial && twStarted) typewriter();
+  buildFill();
+  buildThread();
+  if (threadTw.progress() < 1) {
+    threadTw.invalidate();
+    if (!threadTw.progress()) { const l = tpath.getTotalLength(); gsap.set(tpath, { strokeDasharray: l, strokeDashoffset: l }); }
+  } else gsap.set(tpath, { strokeDasharray: 'none', strokeDashoffset: 0 });
+  ScrollTrigger.refresh();
+});
+I18N.apply(I18N.initial(), { initial: true });
 
 addEventListener('load', () => { buildThread(); ScrollTrigger.refresh(); });
 document.fonts.ready.then(() => ScrollTrigger.refresh());

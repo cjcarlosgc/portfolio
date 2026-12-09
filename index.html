@@ -29,7 +29,7 @@
     <nav class="nav__links" id="navlinks" aria-label="Primary">
       <a href="#work">Work</a><a href="#experience">Experience</a><a href="#stack">Stack</a><a href="#services">Services</a>
     </nav>
-    <div class="lang" role="group" aria-label="Language"><span class="on">EN</span><span title="Spanish version planned">ES</span></div>
+    <div class="lang" role="group" aria-label="Language"><button type="button" class="on" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button><button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="false">ES</button></div>
     <a class="pill pill--pink nav__cta" href="#talk" data-talk>Hire me</a>
     <button class="nav__menu" id="burger" aria-expanded="false" aria-controls="navlinks">Menu</button>
   </div>
@@ -59,7 +59,7 @@
 <!-- STATEMENT: typewriter paragraph, words fill in on scroll, floating pink tags -->
 <section class="statement" id="intro-text" aria-label="Introduction">
   <p class="label c">ABOUT JEAN</p>
-  <p class="fillwords" id="fillwords">I'm a <mark>full stack engineer</mark>. I build software for banks like Mibanco, part of <mark>Peru's largest financial group</mark>, with <mark>applied AI</mark> on top.</p>
+  <p class="fillwords" id="fillwords" data-i18n="statement">I'm a <mark>full stack engineer</mark>. I build software for banks like Mibanco, part of <mark>Peru's largest financial group</mark>, with <mark>applied AI</mark> on top.</p>
   <span class="tag t1">Full stack</span><span class="tag t2">Applied AI</span><span class="tag t3">Banking &amp; fintech</span>
 </section>
 
@@ -196,6 +196,7 @@
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
