@@ -65,6 +65,10 @@ const ES = {
   'Healthcare': 'Salud',
   'ERP migration': 'Migración de ERP',
   // -- RAG Test Studio
+  'PROBLEM': 'PROBLEMA',
+  'Generating unit tests from a PR\'s changes requires both code context and business-rule context; the thesis asks whether a specialized RAG does this better than a general-purpose agent.': 'Generar pruebas unitarias a partir de los cambios de un PR requiere contexto de código y de reglas de negocio; la pregunta de tesis es si un RAG especializado lo hace mejor que un agente generalista.',
+  'RESULT': 'RESULTADO',
+  'Four services deployed: console and APIs on Render, sandbox on GCE.': 'Cuatro servicios desplegados: consola y APIs en Render, sandbox en GCE.',
   'MY ROLE': 'MI ROL',
   'HOW IT WORKS': 'CÓMO FUNCIONA',
   'Result appears as a GitHub Check; a human reviews before publishing.': 'El resultado aparece como GitHub Check; una persona lo revisa antes de publicar.',

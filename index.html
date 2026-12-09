@@ -77,10 +77,12 @@
       <p class="label">OWN PROJECT · BACHELOR'S THESIS</p>
       <h2 id="h-rag" class="big">RAG Test <em>Studio</em></h2>
       <p class="lead">A pull-request-driven platform that analyzes a GitHub PR, builds code and business-rule context with RAG, generates unit tests with an LLM, runs them in an isolated Docker sandbox and reports the result as a GitHub Check, with human review before any test is published.</p>
+      <div class="blockv"><span class="k">PROBLEM</span><p>Generating unit tests from a PR's changes requires both code context and business-rule context; the thesis asks whether a specialized RAG does this better than a general-purpose agent.</p></div>
       <div class="blockv"><span class="k">MY ROLE</span><p>Lead developer: I designed the architecture and built all four services. A teammate contributed to the sandbox.</p></div>
       <div class="blockv"><span class="k">HOW IT WORKS</span>
         <ol class="steps"><li>A GitHub App webhook opens an analysis run for each PR.</li><li>AST-aware indexing and hybrid semantic + structural retrieval.</li><li>Generated tests run in an ephemeral Docker sandbox.</li><li>Result appears as a GitHub Check; a human reviews before publishing.</li></ol></div>
       <ul class="chips"><li>TypeScript</li><li>NestJS</li><li>React</li><li>Vite</li><li>TanStack Query</li><li>Prisma</li><li>PostgreSQL + pgvector</li><li>Supabase Auth</li><li>OpenAI SDK</li><li>Docker</li><li>Render</li></ul>
+      <div class="blockv"><span class="k">RESULT</span><p>Four services deployed: console and APIs on Render, sandbox on GCE.</p></div>
       <div class="metric" data-placeholder="true">[metric pending]</div>
       <a class="pill pill--pink pill--lg" href="https://tjc-fe-rag-developer-console.onrender.com" target="_blank" rel="noopener">Live demo ↗</a>
     </div>
