@@ -220,7 +220,8 @@ const ES = {
   'Hi, I\'m Jean': 'Hola, soy Jean',
   'I\'ve spent years shipping enterprise software for banking, insurance, healthcare and ERP clients, working through software consultancies. I move between Java and Node.js/TypeScript microservices and React or Angular frontends, picking up whichever side of the stack needs hands.': 'Llevo años desarrollando software empresarial para clientes de banca, seguros, salud y ERP, trabajando a través de consultoras de software. Alterno entre microservicios en Java y Node.js/TypeScript y frontends en React o Angular, según lo que requiera el backlog.',
   'Lately I focus on applied AI: RAG systems, LLM integration and MCP. I use Claude Code and GitHub Copilot every day. I\'m looking for a remote, full-time engineering role.': 'Últimamente me enfoco en IA aplicada: sistemas RAG, integración de LLMs y MCP. Uso Claude Code y GitHub Copilot todos los días. Busco un rol de ingeniería remoto, a tiempo completo.',
-  'Download CV · coming soon': 'Descargar CV · próximamente',
+  'Download CV': 'Descargar CV',
+  'Download CV (opens in a new tab)': 'Descargar CV (se abre en una pestaña nueva)',
   'Focus': 'Enfoque',
   // -- talk / footer / contact
   'Have a role in mind?': '¿Tienes un rol en mente?',
@@ -313,6 +314,12 @@ function translate(lang) {
       if (!(a in o)) { if (!el.hasAttribute(a)) return; o[a] = el.getAttribute(a); }
       const v = tr(o[a], lang); if (el.getAttribute(a) !== v) el.setAttribute(a, v);
     });
+  });
+
+  document.querySelectorAll('[data-href-es]').forEach(a => {
+    if (!hrefOrig.has(a)) hrefOrig.set(a, a.getAttribute('href'));
+    const v = lang === 'es' ? a.getAttribute('data-href-es') : hrefOrig.get(a);
+    if (a.getAttribute('href') !== v) a.setAttribute('href', v);
   });
 
   document.querySelectorAll('a[href^="mailto:"][href*="subject="]').forEach(a => {
