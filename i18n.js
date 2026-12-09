@@ -215,7 +215,6 @@ const ES = {
   'Backend / microservices consulting': 'Consultoría de backend / microservicios',
   'Architecture and design reviews for APIs and microservices.': 'Revisiones de arquitectura y diseño para APIs y microservicios.',
   // -- about
-  'PHOTO PLACEHOLDER': 'ESPACIO PARA FOTO',
   'FULL STACK ENGINEER ✦ APPLIED AI ✦ LIMA, PERU ✦ OPEN TO REMOTE ✦': 'FULL STACK ENGINEER ✦ IA APLICADA ✦ LIMA, PERÚ ✦ DISPONIBLE PARA REMOTO ✦',
   'ABOUT ME': 'SOBRE MÍ',
   'Hi, I\'m Jean': 'Hola, soy Jean',
