@@ -54,7 +54,7 @@ with sync_playwright() as p:
             st(pg,'#experience',1.4,0,700); st(pg,'#case-01',1.2,-60,1300); hover(pg,'#case-01 .deck',600,12)
             shot(pg,f'desktop-{L}-case01',wait=100)
             st(pg,'#case-02',1.0,-60,900); st(pg,'#case-05',1.4,-60,1000)
-            st(pg,'#stack',1.5,0,1700); hover(pg,'.badge:nth-child(2)',700,14)
+            st(pg,'#stack',1.5,0,1700); hover(pg,'.aicard:nth-child(2)',700,14)
             shot(pg,f'desktop-{L}-stack',wait=100)
             st(pg,'#services',1.4,0,1000); by(pg,500,2.4,600)
             shot(pg,f'desktop-{L}-services',wait=100)

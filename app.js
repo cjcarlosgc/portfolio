@@ -172,18 +172,6 @@ const mrow = from => Array.from({ length: PROJ.length + 1 }, (_, i) => PROJ[(fro
 $('#mrow1').innerHTML = mrow(0).map(tileA).join('');
 $('#mrow2').innerHTML = mrow(Math.ceil(PROJ.length / 2)).map(tileA).join('');
 
-/* badges */
-const scallop = (fill) => { let d = ''; for (let k = 0; k <= 360; k += 2) { const a = k * Math.PI / 180, r = 100 + 6 * Math.cos(12 * a); d += (k ? 'L' : 'M') + (110 + r * Math.cos(a)).toFixed(1) + ' ' + (110 + r * Math.sin(a)).toFixed(1); } return `<svg viewBox="0 0 220 220" aria-hidden="true"><path d="${d}Z" fill="${fill}" stroke="#2C2C2C" stroke-width="2"/></svg>`; };
-const BADGES = [
-  ['APPLIED AI', 'RAG · OpenAI SDK · pgvector · MCP · Claude Code · GitHub Copilot', '#2C2C2C', 1],
-  ['BACKEND', 'Java · Quarkus · Node.js · TypeScript · NestJS · Express · ASP.NET Core', '#F9F6F0'],
-  ['FRONTEND', 'React · Angular · Next.js · React Native · TanStack Query', '#A86E7C', 1],
-  ['CLOUD & DEVOPS', 'Azure · Docker · Kubernetes · CI/CD · Supabase · Render', '#F1C6D4'],
-  ['DATA', 'PostgreSQL · Oracle · SQL Server · MongoDB · Redis', '#D98BA0'],
-  ['QUALITY', 'Jest · Vitest · Storybook · SonarQube · Sentry', '#2C2C2C', 1]
-];
-$('#badges').innerHTML = BADGES.map(([h, p, f, dk]) => `<div class="badge ${dk ? 'dk' : ''}">${scallop(f)}<h3>${h}</h3><p>${p}</p></div>`).join('');
-
 /* statement words (keeps <mark> highlighter phrases) */
 const fw = $('#fillwords');
 let fillTw = [], fillDone = false;
@@ -217,7 +205,7 @@ if (matchMedia('(pointer: fine)').matches) {
   const qx = gsap.quickTo(cur, 'x', { duration: .45, ease: 'power3' }), qy = gsap.quickTo(cur, 'y', { duration: .45, ease: 'power3' });
   addEventListener('mousemove', e => { qx(e.clientX); qy(e.clientY); });
   document.addEventListener('mouseover', e => {
-    const v = e.target.closest('.tile,.deck,.fl,.video'); const l = e.target.closest('a,button,input,select,textarea,.badge,.scard');
+    const v = e.target.closest('.tile,.deck,.fl,.video'); const l = e.target.closest('a,button,input,select,textarea,.scard');
     cur.classList.toggle('is-view', !!v); cur.classList.toggle('is-link', !v && !!l);
   });
 }
@@ -403,9 +391,11 @@ $$('.case').forEach((c, i) => {
     .from(c.querySelectorAll('.case__txt > *'), { y: 40, autoAlpha: 0, duration: .9, ease: 'expo.out', stagger: .06 }, .15);
 });
 
-/* ---------- Badges pop + spin ---------- */
-gsap.from('.badge', { scale: 0, rotation: -140, duration: 1.2, ease: 'back.out(1.6)', stagger: .09, scrollTrigger: { trigger: '.badges', start: 'top 80%' } });
-$$('.badge svg').forEach((s, i) => gsap.to(s, { rotation: i % 2 ? 360 : -360, duration: 40, repeat: -1, ease: 'none' }));
+/* ---------- Stack (spec §7.6): Applied-AI cards fly in once, staggered; the resting tilt is the CSS `rotate`, so only the transform is animated. Reduced motion: static final state ---------- */
+if (!reduce) {
+  gsap.from('.aicard', { y: 60, rotation: i => (i % 2 ? -5 : 5), autoAlpha: 0, duration: .7, ease: 'expo.out', stagger: .1, clearProps: 'transform', scrollTrigger: { trigger: '.aicards', start: 'top 82%', once: true } });
+  gsap.from('.srow', { y: 30, autoAlpha: 0, duration: .7, ease: 'expo.out', stagger: .06, scrollTrigger: { trigger: '.srows', start: 'top 85%', once: true } });
+}
 reveal('.cert', '.cert', { y: 40 });
 
 /* ---------- Services: hanging cards on a wavy thread ---------- */

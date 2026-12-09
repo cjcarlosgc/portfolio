@@ -192,6 +192,12 @@ const ES = {
   'Stack & applied AI': 'Stack e IA aplicada',
   'RAG systems, MCP integrations and AI-assisted development (Claude Code daily, GitHub Copilot), on top of solid engineering.': 'Sistemas RAG, integraciones MCP y desarrollo asistido por IA (Claude Code a diario, GitHub Copilot), sobre una base de ingeniería sólida.',
   'DATA': 'DATOS',
+  'RAG systems': 'Sistemas RAG',
+  'Retrieval, context building and LLM generation, as built in RAG Test Studio.': 'Recuperación, construcción de contexto y generación con LLM, tal como se construyó en RAG Test Studio.',
+  'MCP integrations': 'Integraciones MCP',
+  'Connecting AI to external APIs through the Model Context Protocol.': 'Conexión de la IA con APIs externas mediante el Model Context Protocol.',
+  'AI-assisted development': 'Desarrollo asistido por IA',
+  'Claude Code and GitHub Copilot, every day.': 'Claude Code y GitHub Copilot, todos los días.',
   'CERTIFICATION': 'CERTIFICACIÓN',
   'Credential link coming soon': 'Enlace a la credencial próximamente',
   // -- services
