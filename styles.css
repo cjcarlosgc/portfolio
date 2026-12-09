@@ -465,3 +465,5 @@ html.intro-lock,html.intro-lock body,html.scroll-lock,html.scroll-lock body{over
   .contact__r dl{grid-template-columns:76px 1fr;gap:10px 12px}
   .contact__r dd{font-size:1rem;overflow-wrap:anywhere}
 }
+.cert a.cert__link{text-decoration:none;color:inherit;transition:background .2s,color .2s}
+.cert a.cert__link:hover,.cert a.cert__link:focus-visible{background:var(--ink);color:var(--cream)}

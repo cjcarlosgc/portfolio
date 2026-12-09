@@ -199,7 +199,8 @@ const ES = {
   'AI-assisted development': 'Desarrollo asistido por IA',
   'Claude Code and GitHub Copilot, every day.': 'Claude Code y GitHub Copilot, todos los días.',
   'CERTIFICATION': 'CERTIFICACIÓN',
-  'Credential link coming soon': 'Enlace a la credencial próximamente',
+  'View credential ↗': 'Ver credencial ↗',
+  'View credential (opens in a new tab)': 'Ver credencial (se abre en una pestaña nueva)',
   // -- services
   'I also work with clients on a project basis': 'También trabajo con clientes por proyecto',
   'Freelance services, alongside a full-time role.': 'Servicios freelance, en paralelo a un rol a tiempo completo.',
