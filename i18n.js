@@ -201,6 +201,8 @@ const ES = {
   'CERTIFICATION': 'CERTIFICACIÓN',
   'View credential ↗': 'Ver credencial ↗',
   'View credential (opens in a new tab)': 'Ver credencial (se abre en una pestaña nueva)',
+  'Issued by Anthropic': 'Emitido por Anthropic',
+  'Claude Certified Developer Foundations badge': 'Insignia Claude Certified Developer Foundations',
   // -- services
   'I also work with clients on a project basis': 'También trabajo con clientes por proyecto',
   'Freelance services, alongside a full-time role.': 'Servicios freelance, en paralelo a un rol a tiempo completo.',
@@ -250,7 +252,7 @@ const HTML_ES = {
 const SAME = new Set(['EN', 'ES', 'English', 'Español', 'JG', 'LOGO', 'ERP', 'ETL', 'FINTECH', 'Fintech', 'STACK', 'Stack', 'BACKEND', 'Backend', 'FRONTEND', 'Frontend', 'frontend',
   'Full stack', 'Plan A', 'Plan B', 'Ref', 'Stock', 'Total', 'Total: $1,250.00', 'Alex Rivera', 'Dr. Alex Rivera', 'Web', 'Auth', 'Check', 'EMAIL', 'LINKEDIN', 'GITHUB', 'LinkedIn ↗', 'GitHub ↗', 'in/cjcarlosgc', 'cjcarlosgc', 'cjcarlosgc@outlook.com',
   'Jean Carlos García', '© 2026 Jean Carlos García', 'JEAN GARCÍA', 'LIMA', 'INTERBANK', 'MIBANCO', '(GRUPO CREDICORP)', 'QULQI', 'LA POSITIVA', 'OMNICANAL SALUD', 'NAVASOFT',
-  'Interbank', 'Mibanco', 'Qulqi', 'La Positiva', 'Omnicanal Salud', 'NavaSoft ERP', 'RAG Test Studio', 'RAG Test', 'Studio', 'Anthropic', 'Claude Certified Developer Foundations',
+  'Interbank', 'Mibanco', 'Qulqi', 'La Positiva', 'Omnicanal Salud', 'NavaSoft ERP', 'RAG Test Studio', 'RAG Test', 'Studio', 'Anthropic', 'Claude Certified Developer Foundations', 'Claude Certified Developer — Foundations',
   'GitHub', 'GitHub Integration API', 'Developer Console', 'RAG Core API', 'Test Execution Sandbox', 'Supabase', 'OpenAI', 'embeddings', 'LLM', 'webhooks', 'Landing page',
   'RAG', 'MCP', 'Java', 'Quarkus', 'Node.js', 'TypeScript', 'NestJS', 'Express', 'ASP.NET Core', 'ASP.NET Core API', 'React', 'Angular', 'Next.js', 'React Native', 'Vite', 'TanStack', 'TanStack Query', 'Prisma',
   'PostgreSQL', 'Postgres', 'pgvector', 'Supabase Auth', 'OpenAI SDK', 'Claude Code', 'GitHub Copilot', 'Docker', 'Render', 'Kubernetes', 'Azure', 'Azure Functions', 'CI/CD', 'OAuth', 'JWT',
