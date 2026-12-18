@@ -78,7 +78,7 @@ const ES = {
   'Architecture: GitHub sends PR events to the GitHub Integration API, which feeds the RAG Core API; the Developer Console talks to Core; Core calls the Test Execution Sandbox, Supabase and OpenAI.': 'Arquitectura: GitHub envía los eventos de PR a la GitHub Integration API, que alimenta la RAG Core API; la Developer Console se comunica con Core; Core llama al Test Execution Sandbox, Supabase y OpenAI.',
   '4 SERVICES I BUILT': 'CONSTRUÍ 4 SERVICIOS',
   'PR event · Check': 'Evento de PR · Check',
-  'Pink = what I built · dashed = external services': 'Rosa = lo que construí · punteado = servicios externos',
+  'Red = what I built · dashed = external services': 'Rojo = lo que construí · punteado = servicios externos',
   // -- experience (cases)
   'Enterprise experience': 'Experiencia empresarial',
   'Full stack work for banking, fintech, insurance, healthcare and ERP clients. Interfaces are illustrative recreations with fictitious data and no client logos.': 'Trabajo full stack para clientes de banca, fintech, seguros, salud y ERP. Las interfaces son recreaciones ilustrativas con datos ficticios y sin logos de clientes.',
