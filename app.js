@@ -139,23 +139,23 @@ $('#cases').innerHTML = CASES.map(c => `
 const nodes = `<svg viewBox="0 0 200 120" width="100%"><g stroke="#2C2C2C" stroke-width="2" fill="none"><path d="M30 30 L100 60 L170 26 M100 60 L60 100 M100 60 L150 98"/></g><g fill="#FFFFFF" stroke="#2C2C2C" stroke-width="2"><circle cx="30" cy="30" r="10"/><circle cx="170" cy="26" r="10"/><circle cx="60" cy="100" r="10"/><circle cx="150" cy="98" r="10"/></g><circle cx="100" cy="60" r="16" fill="#2C2C2C"/></svg>`;
 const bars = c => `<svg viewBox="0 0 200 110" width="100%"><g fill="${c}">${[40, 64, 52, 82, 70, 100].map((h, i) => `<rect x="${12 + i * 31}" y="${108 - h}" width="22" height="${h}" rx="3"/>`).join('')}</g></svg>`;
 const rows = c => `<svg viewBox="0 0 200 110" width="100%"><g fill="${c}">${[0, 1, 2, 3, 4].map(i => `<rect x="0" y="${i * 22}" width="${150 - (i % 2) * 40}" height="10" rx="5"/><rect x="164" y="${i * 22}" width="36" height="10" rx="5" opacity=".5"/>`).join('')}</g></svg>`;
-const phone = `<svg viewBox="0 0 200 120" width="100%"><rect x="70" y="2" width="62" height="116" rx="12" fill="none" stroke="#F2B1AC" stroke-width="3"/><circle cx="101" cy="46" r="16" fill="#F2B1AC"/><rect x="84" y="70" width="34" height="5" rx="2.5" fill="#F9F6F0"/><circle cx="88" cy="100" r="6" fill="#F9F6F0"/><circle cx="114" cy="100" r="6" fill="#F2B1AC"/></svg>`;
-const grid = `<svg viewBox="0 0 200 110" width="100%"><g fill="none" stroke="#2C2C2C" stroke-width="2">${[0, 1, 2, 3].map(r => [0, 1, 2, 3].map(c => `<rect x="${c * 50 + 2}" y="${r * 27 + 2}" width="46" height="23" rx="3" ${(r + c) % 3 === 0 ? 'fill="#F2B1AC"' : ''}/>`).join('')).join('')}</g></svg>`;
+const phone = `<svg viewBox="0 0 200 120" width="100%"><rect x="70" y="2" width="62" height="116" rx="12" fill="none" stroke="#EE8D8A" stroke-width="3"/><circle cx="101" cy="46" r="16" fill="#EE8D8A"/><rect x="84" y="70" width="34" height="5" rx="2.5" fill="#F9F6F0"/><circle cx="88" cy="100" r="6" fill="#F9F6F0"/><circle cx="114" cy="100" r="6" fill="#EE8D8A"/></svg>`;
+const grid = `<svg viewBox="0 0 200 110" width="100%"><g fill="none" stroke="#2C2C2C" stroke-width="2">${[0, 1, 2, 3].map(r => [0, 1, 2, 3].map(c => `<rect x="${c * 50 + 2}" y="${r * 27 + 2}" width="46" height="23" rx="3" ${(r + c) % 3 === 0 ? 'fill="#EE8D8A"' : ''}/>`).join('')).join('')}</g></svg>`;
 const form = `<svg viewBox="0 0 200 110" width="100%"><g fill="none" stroke="#2C2C2C" stroke-width="2.5"><rect x="2" y="4" width="196" height="22" rx="11"/><rect x="2" y="34" width="196" height="22" rx="11"/><rect x="2" y="64" width="120" height="22" rx="11"/></g><rect x="132" y="64" width="66" height="22" rx="11" fill="#2C2C2C"/><circle cx="16" cy="100" r="6" fill="#2C2C2C"/><circle cx="40" cy="100" r="6" fill="none" stroke="#2C2C2C" stroke-width="2"/></svg>`;
 const code = c => `<div style="font:700 4.4rem/1 var(--type);color:${c};letter-spacing:-.05em">{ }</div>`;
-const comps = `<svg viewBox="0 0 200 110" width="100%"><g fill="none" stroke="#2C2C2C" stroke-width="2.5"><rect x="2" y="2" width="196" height="24" rx="6"/><rect x="2" y="34" width="60" height="74" rx="6"/><rect x="70" y="34" width="128" height="34" rx="6" fill="#F2B1AC"/><rect x="70" y="76" width="128" height="32" rx="6"/></g></svg>`;
-const spark = `<svg viewBox="0 0 200 110" width="100%"><g fill="#F2B1AC"><path d="M60 10 L70 45 L105 55 L70 65 L60 100 L50 65 L15 55 L50 45Z"/><path d="M150 20 L155 38 L173 43 L155 48 L150 66 L145 48 L127 43 L145 38Z" fill="#F9F6F0"/><circle cx="150" cy="92" r="8" fill="#F9F6F0"/></g></svg>`;
+const comps = `<svg viewBox="0 0 200 110" width="100%"><g fill="none" stroke="#2C2C2C" stroke-width="2.5"><rect x="2" y="2" width="196" height="24" rx="6"/><rect x="2" y="34" width="60" height="74" rx="6"/><rect x="70" y="34" width="128" height="34" rx="6" fill="#EE8D8A"/><rect x="70" y="76" width="128" height="32" rx="6"/></g></svg>`;
+const spark = `<svg viewBox="0 0 200 110" width="100%"><g fill="#EE8D8A"><path d="M60 10 L70 45 L105 55 L70 65 L60 100 L50 65 L15 55 L50 45Z"/><path d="M150 20 L155 38 L173 43 L155 48 L150 66 L145 48 L127 43 L145 38Z" fill="#F9F6F0"/><circle cx="150" cy="92" r="8" fill="#F9F6F0"/></g></svg>`;
 const TILES = [ // proj: true = a real project (shown in the Projects mosaic); the rest are only used by the hero cards (FL/FLM index into this array: do not reorder)
-  { t: 'RAG Test Studio', c: 'Own project · thesis', bg: '#F2B1AC', fg: '#2C2C2C', art: nodes, href: '#project', w2: 1, proj: true },
+  { t: 'RAG Test Studio', c: 'Own project · thesis', bg: '#EE8D8A', fg: '#2C2C2C', art: nodes, href: '#project', w2: 1, proj: true },
   { t: 'Mibanco', c: 'Banking · via NTT DATA', bg: '#F9F6F0', fg: '#2C2C2C', art: form, href: '#case-01', proj: true },
-  { t: 'Qulqi', c: 'Fintech · via NTT DATA', bg: '#382928', fg: '#F9F6F0', art: bars('#F2B1AC'), href: '#case-02', proj: true },
-  { t: 'Interbank', c: 'Banking · via NTT DATA', bg: '#F2B1AC', fg: '#2C2C2C', art: rows('#2C2C2C'), href: '#case-03', w2: 1, proj: true },
-  { t: 'La Positiva', c: 'Insurance · via Materia Gris', bg: '#9E534E', fg: '#FFFFFF', art: rows('#FFFFFF'), href: '#case-04', proj: true },
+  { t: 'Qulqi', c: 'Fintech · via NTT DATA', bg: '#362626', fg: '#F9F6F0', art: bars('#EE8D8A'), href: '#case-02', proj: true },
+  { t: 'Interbank', c: 'Banking · via NTT DATA', bg: '#EE8D8A', fg: '#2C2C2C', art: rows('#2C2C2C'), href: '#case-03', w2: 1, proj: true },
+  { t: 'La Positiva', c: 'Insurance · via Materia Gris', bg: '#A84240', fg: '#FFFFFF', art: rows('#FFFFFF'), href: '#case-04', proj: true },
   { t: 'Omnicanal Salud', c: 'Healthcare', bg: '#2C2C2C', fg: '#F9F6F0', art: phone, href: '#case-05', proj: true },
   { t: 'NavaSoft ERP', c: 'ERP migration', bg: '#FFFFFF', fg: '#2C2C2C', art: grid, href: '#case-06', w2: 1, proj: true },
-  { t: 'Java · Node.js', c: 'Backend', bg: '#D97F79', fg: '#2C2C2C', art: code('#2C2C2C'), href: '#stack' },
+  { t: 'Java · Node.js', c: 'Backend', bg: '#DC7875', fg: '#2C2C2C', art: code('#2C2C2C'), href: '#stack' },
   { t: 'React · Angular', c: 'Frontend', bg: '#FFFFFF', fg: '#2C2C2C', art: comps, href: '#stack' },
-  { t: 'RAG · MCP', c: 'Applied AI', bg: '#382928', fg: '#F9F6F0', art: spark, href: '#stack' }
+  { t: 'RAG · MCP', c: 'Applied AI', bg: '#362626', fg: '#F9F6F0', art: spark, href: '#stack' }
 ];
 const artHTML = T => `<div class="art" style="background:${T.bg};color:${T.fg}"><small>${T.c}</small><div>${T.art}</div><h4>${T.t}</h4></div>`;
 
